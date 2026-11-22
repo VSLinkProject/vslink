@@ -16,8 +16,8 @@
 
 	const MUC = [
 		{ href: '/', ten: 'Trang chủ', icon: House },
-		{ href: '/dich/', ten: 'Dịch', icon: Languages },
 		{ href: '/hoc/', ten: 'Học', icon: GraduationCap },
+		{ href: '/dich/', ten: 'Dịch', icon: Languages },
 		{ href: '/do-vui/', ten: 'Đố vui', icon: Gamepad2 },
 		{ href: '/tien-do/', ten: 'Tiến độ', icon: Trophy }
 	];

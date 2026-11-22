@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { anh, chuanBi } from './chung';
 
 const TRANG = [
-	{ duong: '', ten: 'trang-chu', chu: 'Mèo hiểu liền' },
+	{ duong: '', ten: 'trang-chu', chu: 'Mèo chỉ chỗ cần sửa' },
 	{ duong: 'dich/', ten: 'dich', chu: 'Bạn ký, Mèo đoán' },
 	{ duong: 'hoc/', ten: 'hoc', chu: 'Thư viện 400 từ' },
 	{ duong: 'do-vui/', ten: 'do-vui', chu: 'Thử tài cùng Mèo' },

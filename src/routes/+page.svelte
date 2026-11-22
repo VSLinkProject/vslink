@@ -22,7 +22,17 @@
 	onMount(() => tienDo.nap());
 	const canOn = $derived(tienDo.daNap ? tienDo.canOn().length : 0);
 
+	// Tu goi y cho lan dau: mo hinh nhan rat chac (p = 0,97) va co video mau da duyet.
+	const TU_DAU_TIEN = 4; // Buổi sáng
+
 	const TINH_NANG = [
+		{
+			href: '/hoc/',
+			icon: GraduationCap,
+			ten: 'Học 400 từ',
+			mo_ta: 'Xem video mẫu rồi ký lại. Mèo chấm từng lần và chỉ ra bàn tay hay đoạn nào cần sửa.',
+			mau: 'la'
+		},
 		{
 			href: '/dich/',
 			icon: Languages,
@@ -36,13 +46,6 @@
 			ten: 'Ghép thành câu',
 			mo_ta: 'Ký lần lượt từng từ, Mèo sắp xếp lại thành một câu tiếng Việt hoàn chỉnh.',
 			mau: 'tim'
-		},
-		{
-			href: '/hoc/',
-			icon: GraduationCap,
-			ten: 'Học 400 từ',
-			mo_ta: 'Xem video mẫu rồi ký lại. Mèo chấm từng lần và chỉ ra bàn tay hay đoạn nào cần sửa.',
-			mau: 'la'
 		},
 		{
 			href: '/do-vui/',
@@ -62,22 +65,26 @@
 </script>
 
 <svelte:head>
-	<title>VSLink — Dịch và học Ngôn ngữ Ký hiệu Việt Nam cùng Mèo</title>
+	<title>VSLink - Học Ngôn ngữ Ký hiệu Việt Nam cùng Mèo</title>
 </svelte:head>
 
 <div class="khung-trang">
 	<section class="hero">
 		<div class="hero-chu">
 			<p class="nhan-nho">Ngôn ngữ Ký hiệu Việt Nam</p>
-			<h1>Bạn ký bằng tay,<br /><span class="to-dam">Mèo hiểu liền!</span></h1>
+			<h1>Tự học ký hiệu,<br /><span class="to-dam">Mèo chỉ chỗ cần sửa!</span></h1>
 			<p class="mo-ta">
-				VSLink nhận ra <b>400 từ</b> Ngôn ngữ Ký hiệu Việt Nam thông dụng qua camera. Dịch từng từ, ghép thành câu, học
-				theo video mẫu và để bạn chó Mèo nhận xét từng lần ký.
+				Học <b>400 từ</b> Ngôn ngữ Ký hiệu Việt Nam thông dụng: xem video mẫu, ký lại trước camera, và bạn chó Mèo
+				cho biết bàn tay hay đoạn động tác nào chưa giống mẫu. Có thêm chế độ dịch từng từ.
 			</p>
 			<div class="nut-ds">
-				<a class="nut lon" href="{base}/dich/"><Camera size={20} /> Thử dịch ngay</a>
-				<a class="nut phu lon" href="{base}/hoc/"><GraduationCap size={20} /> Học cùng Mèo</a>
+				<a class="nut lon" href="{base}/hoc/?tu={TU_DAU_TIEN}"><GraduationCap size={20} /> Học cùng Mèo</a>
+				<a class="nut phu lon" href="{base}/dich/"><Camera size={20} /> Thử dịch</a>
 			</div>
+			<p class="goi-y-dau">
+				Lần đầu? Bấm <b>Học cùng Mèo</b> để tập từ <b>“Buổi sáng”</b>, hoặc
+				<a href="{base}/hoc/">chọn từ khác trong thư viện</a>.
+			</p>
 			<p class="rieng-tu"><ShieldCheck size={18} /> Hình ảnh camera được xử lý ngay trên máy bạn, không gửi đi đâu.</p>
 			{#if tienDo.soDaTap}
 				<div class="quay-lai">
@@ -108,21 +115,21 @@
 		<ol>
 			<li class="the">
 				<span class="so">1</span>
-				<Camera size={26} />
-				<h3>Bật camera</h3>
-				<p>Ngồi lùi ra một chút để camera thấy bạn từ đầu đến bụng, với ánh sáng phía trước mặt.</p>
+				<GraduationCap size={26} />
+				<h3>Xem video mẫu</h3>
+				<p>Chọn một từ, xem người ký mẫu. Có thể xem chậm 0,5× hoặc bật soi gương cho dễ bắt chước.</p>
 			</li>
 			<li class="the">
 				<span class="so">2</span>
 				<Hand size={26} />
-				<h3>Giơ tay lên và ký</h3>
-				<p>Không cần bấm nút. Mèo tự biết lúc bạn bắt đầu ký và lúc bạn hạ tay xuống.</p>
+				<h3>Bật camera và ký lại</h3>
+				<p>Ngồi để camera thấy từ đầu đến bụng. Không cần bấm nút: Mèo tự biết lúc bạn bắt đầu và hạ tay.</p>
 			</li>
 			<li class="the">
 				<span class="so">3</span>
 				<Sparkles size={26} />
-				<h3>Xem kết quả</h3>
-				<p>Mèo hiện từ đoán được và mức độ chắc chắn. Khi học, Mèo chỉ ra chỗ nên sửa.</p>
+				<h3>Mèo nhận xét</h3>
+				<p>Mèo chấm Đúng, Gần đúng hoặc Chưa đúng, và chỉ ra bàn tay hay đoạn nào cần sửa để bạn ký lại.</p>
 			</li>
 		</ol>
 	</section>
@@ -457,6 +464,15 @@
 	}
 	.meo-nhin-ro b {
 		color: var(--chu);
+	}
+	.goi-y-dau {
+		margin: 12px 0 0;
+		color: var(--chu-phu);
+		font-size: 0.95rem;
+	}
+	.goi-y-dau a {
+		color: var(--xanh-chu);
+		font-weight: 750;
 	}
 	.rieng-tu {
 		display: flex;
