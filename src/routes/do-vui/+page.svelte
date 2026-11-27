@@ -298,7 +298,11 @@
 				<section class="the">
 					<h2 class="tieu-de-nho">Ký hiệu này nghĩa là gì?</h2>
 					{#key k}
-						<VideoMau ds={videoCua(tepVideo, cau.tu).ds.slice(0, 1)} tu={cau.chon === null ? '?' : cau.tu.tu} />
+						<VideoMau
+							ds={videoCua(tepVideo, cau.tu).ds.slice(0, 1)}
+							tu={cau.chon === null ? '?' : cau.tu.tu}
+							anTen
+						/>
 					{/key}
 				</section>
 				<section class="the cot-dap-an">

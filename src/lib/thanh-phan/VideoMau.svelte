@@ -3,6 +3,9 @@
 	cac phan tu sau = cach ky khac (mien Bac / Trung / Nam) de nguoi hoc biet them.
 	Lap lai, chinh toc do, lat soi guong. Chua co video da duyet -> khung xuong mau VSL400
 	(neu da kiem chung, can prop i), khong co nua thi bao ro, khong doan bua.
+	anTen = true (Do vui): video QIPEDC in san TEN TU o goc tren ben phai -> cat han goc do
+	khoi video (clip-path, toa do cua chinh video nen soi guong van dung) va phu them mot o
+	cung mau nen. Khung bam dung ti le video de phan tram khop goc that, khong bi vien den.
 -->
 <script lang="ts">
 	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
@@ -20,7 +23,8 @@
 		tu,
 		i = undefined,
 		canhBao = null,
-		guongMacDinh = false
+		guongMacDinh = false,
+		anTen = false
 	}: {
 		ds: VideoMau[];
 		tu: string;
@@ -28,6 +32,8 @@
 		i?: number;
 		canhBao?: string | null;
 		guongMacDinh?: boolean;
+		/** che ten tu in san tren video (dung cho cau hoi doan nghia) */
+		anTen?: boolean;
 	} = $props();
 
 	const TOC_DO = [0.5, 0.75, 1];
@@ -38,6 +44,7 @@
 	let chon = $state(0);
 	let trangThai = $state<'tai' | 'chay' | 'loi'>('tai');
 	let tiLe = $state('16 / 9');
+	let tiLeSo = $state(16 / 9);
 
 	const hienTai = $derived(ds[Math.min(chon, ds.length - 1)] as VideoMau | undefined);
 	const src = $derived(hienTai?.url ?? '');
@@ -83,7 +90,10 @@
 
 	function daCoKichThuoc() {
 		if (!video) return;
-		if (video.videoWidth && video.videoHeight) tiLe = `${video.videoWidth} / ${video.videoHeight}`;
+		if (video.videoWidth && video.videoHeight) {
+			tiLe = `${video.videoWidth} / ${video.videoHeight}`;
+			tiLeSo = video.videoWidth / video.videoHeight;
+		}
 		video.playbackRate = tocDo; // tai nguon moi thi trinh duyet dat lai toc do
 	}
 </script>
@@ -99,7 +109,12 @@
 		</div>
 	{/if}
 
-	<div class="khung" style:aspect-ratio={laKhung ? '1 / 1' : tiLe}>
+	<div
+		class="khung"
+		class:an-ten={anTen && !!hienTai}
+		style:aspect-ratio={laKhung ? '1 / 1' : tiLe}
+		style:--ti-le={tiLeSo}
+	>
 		{#if laKhung && khungMau}
 			<KhungXuong khung={khungMau} {tu} {tocDo} {guong} dung={dungKhung} />
 			<span class="nhan-mo-phong">Mô phỏng · VSL400</span>
@@ -116,7 +131,7 @@
 		{:else if trangThai === 'loi'}
 			<div class="loi">
 				<VideoOff size={28} />
-				<p>Chưa tải được video mẫu của “{tu}”.</p>
+				<p>{anTen ? 'Chưa tải được video.' : `Chưa tải được video mẫu của “${tu}”.`}</p>
 				<a href={src} target="_blank" rel="noopener noreferrer" class="nut nho vien">
 					Mở video ở tab mới <ExternalLink size={14} />
 				</a>
@@ -126,6 +141,7 @@
 				bind:this={video}
 				{src}
 				class:guong
+				class:cat-ten={anTen}
 				autoplay
 				muted
 				loop
@@ -134,8 +150,11 @@
 				onloadedmetadata={daCoKichThuoc}
 				onplaying={() => (trangThai = 'chay')}
 				onerror={() => (trangThai = 'loi')}
-				aria-label="Video mẫu ký hiệu “{tu}”"
+				aria-label={anTen ? 'Video ký hiệu cần đoán' : `Video mẫu ký hiệu “${tu}”`}
 			></video>
+			{#if anTen}
+				<div class="che-ten" class:guong aria-hidden="true" data-testid="che-ten"></div>
+			{/if}
 			{#if trangThai === 'tai'}
 				<div class="dang-tai" aria-hidden="true"><span></span></div>
 			{/if}
@@ -226,6 +245,31 @@
 	}
 	video.guong {
 		transform: scaleX(-1);
+	}
+	/* Do vui: an ten tu QIPEDC in o goc tren phai (30% ngang x 17% doc) */
+	.khung.an-ten {
+		max-width: calc(46vh * var(--ti-le));
+		margin-inline: auto;
+		background: #186e8f;
+		isolation: isolate;
+	}
+	video.cat-ten {
+		object-fit: fill;
+		clip-path: polygon(0 0, 70% 0, 70% 17%, 100% 17%, 100% 100%, 0 100%);
+	}
+	.che-ten {
+		position: absolute;
+		top: 0;
+		right: 0;
+		width: 30%;
+		height: 17%;
+		background: #186e8f;
+		pointer-events: none;
+		z-index: 2;
+	}
+	.che-ten.guong {
+		right: auto;
+		left: 0;
 	}
 	.dang-tai {
 		position: absolute;
