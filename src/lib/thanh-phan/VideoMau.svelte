@@ -17,6 +17,7 @@
 	import { nhanVideo, TEN_MIEN, type VideoMau } from '$lib/loi/video-mau';
 	import { napKhungMau, type KhungMau } from '$lib/loi/khung-mau';
 	import KhungXuong from './KhungXuong.svelte';
+	import { t as tt, laEn } from '$lib/ngon-ngu.svelte';
 
 	let {
 		ds,
@@ -100,7 +101,7 @@
 
 <div class="video-mau">
 	{#if ds.length > 1}
-		<div class="tab-cach" role="tablist" aria-label="Các cách ký">
+		<div class="tab-cach" role="tablist" aria-label={tt('Các cách ký', 'Signing variants')}>
 			{#each ds as v, k (v.url)}
 				<button role="tab" aria-selected={chon === k} class:chinh={k === 0} onclick={() => (chon = k)}>
 					{nhanVideo(v, k)}
@@ -117,23 +118,23 @@
 	>
 		{#if laKhung && khungMau}
 			<KhungXuong khung={khungMau} {tu} {tocDo} {guong} dung={dungKhung} />
-			<span class="nhan-mo-phong">Mô phỏng · VSL400</span>
+			<span class="nhan-mo-phong">{tt('Mô phỏng', 'Simulation')} · VSL400</span>
 		{:else if !hienTai && dangTaiKhung}
 			<div class="dang-tai" aria-hidden="true"><span></span></div>
 		{:else if !hienTai}
 			<div class="loi">
 				<VideoOff size={28} />
-				<p>Video mẫu của “{tu}” đang được nhóm duyệt lại cho đúng cách ký.</p>
+				<p>{tt(`Video mẫu của “${tu}” đang được nhóm duyệt lại cho đúng cách ký.`, `The sample video for “${tu}” is being reviewed by our team.`)}</p>
 				<a href="https://qipedc.moet.gov.vn/dictionary" target="_blank" rel="noopener noreferrer" class="nut nho vien">
-					Tra từ điển QIPEDC <ExternalLink size={14} />
+					{tt('Tra từ điển QIPEDC', 'Open QIPEDC dictionary')} <ExternalLink size={14} />
 				</a>
 			</div>
 		{:else if trangThai === 'loi'}
 			<div class="loi">
 				<VideoOff size={28} />
-				<p>{anTen ? 'Chưa tải được video.' : `Chưa tải được video mẫu của “${tu}”.`}</p>
+				<p>{anTen ? tt('Chưa tải được video.', 'Could not load the video.') : tt(`Chưa tải được video mẫu của “${tu}”.`, `Could not load the sample video for “${tu}”.`)}</p>
 				<a href={src} target="_blank" rel="noopener noreferrer" class="nut nho vien">
-					Mở video ở tab mới <ExternalLink size={14} />
+					{tt('Mở video ở tab mới', 'Open video in a new tab')} <ExternalLink size={14} />
 				</a>
 			</div>
 		{:else}
@@ -150,7 +151,7 @@
 				onloadedmetadata={daCoKichThuoc}
 				onplaying={() => (trangThai = 'chay')}
 				onerror={() => (trangThai = 'loi')}
-				aria-label={anTen ? 'Video ký hiệu cần đoán' : `Video mẫu ký hiệu “${tu}”`}
+				aria-label={anTen ? tt('Video ký hiệu cần đoán', 'Sign video to guess') : tt(`Video mẫu ký hiệu “${tu}”`, `Sample video of the sign “${tu}”`)}
 			></video>
 			{#if anTen}
 				<div class="che-ten" class:guong aria-hidden="true" data-testid="che-ten"></div>
@@ -163,25 +164,25 @@
 
 	{#if hienTai || laKhung}
 		<div class="dieu-khien">
-			<div class="nhom" role="group" aria-label="Tốc độ phát video mẫu">
+			<div class="nhom" role="group" aria-label={tt('Tốc độ phát video mẫu', 'Playback speed')}>
 				{#each TOC_DO as t (t)}
 					<button class="chip" aria-pressed={tocDo === t} onclick={() => (tocDo = t)}>
-						{String(t).replace('.', ',')}×
+						{laEn() ? String(t) : String(t).replace('.', ',')}×
 					</button>
 				{/each}
 			</div>
 			{#if laKhung}
 				<button class="chip" aria-pressed={dungKhung} onclick={() => (dungKhung = !dungKhung)}>
-					{#if dungKhung}<Play size={15} /> Phát tiếp{:else}<Pause size={15} /> Tạm dừng{/if}
+					{#if dungKhung}<Play size={15} /> {tt('Phát tiếp', 'Play')}{:else}<Pause size={15} /> {tt('Tạm dừng', 'Pause')}{/if}
 				</button>
 			{/if}
 			<button
 				class="chip"
 				aria-pressed={guong}
 				onclick={() => (guong = !guong)}
-				title="Lật như soi gương: tay phải người mẫu nằm bên phải màn hình, dễ bắt chước hơn"
+				title={tt('Lật như soi gương: tay phải người mẫu nằm bên phải màn hình, dễ bắt chước hơn', 'Flip like a mirror: the signer’s right hand appears on the right, easier to copy')}
 			>
-				<ArrowLeftRight size={15} /> Soi gương
+				<ArrowLeftRight size={15} /> {tt('Soi gương', 'Mirror')}
 			</button>
 		</div>
 	{/if}
@@ -190,15 +191,23 @@
 	{/if}
 	{#if laKhung && khungMau}
 		<p class="nguon" data-testid="nguon-khung-xuong">
-			Chưa có video thật cho từ này. Đây là chuyển động <b>thật</b> của một người ký trong bộ dữ liệu VSL400 — lần
-			ký tiêu biểu nhất{khungMau.muc.so_mau ? ` trong ${khungMau.muc.so_mau} lần ký` : ''} mà Mèo nhận ra đúng — vẽ lại
-			bằng khung xương, nên đúng cách Mèo chấm. Không có nét mặt.
+			{#if laEn()}
+				No real video yet for this word. This is the <b>real</b> movement of a signer from the VSL400 dataset — the most
+				typical{khungMau.muc.so_mau ? ` of ${khungMau.muc.so_mau}` : ''} recordings that Mèo recognizes correctly — drawn as a
+				skeleton, so it matches how Mèo grades. No facial expression.
+			{:else}
+				Chưa có video thật cho từ này. Đây là chuyển động <b>thật</b> của một người ký trong bộ dữ liệu VSL400 — lần
+				ký tiêu biểu nhất{khungMau.muc.so_mau ? ` trong ${khungMau.muc.so_mau} lần ký` : ''} mà Mèo nhận ra đúng — vẽ lại
+				bằng khung xương, nên đúng cách Mèo chấm. Không có nét mặt.
+			{/if}
 		</p>
 	{/if}
 	{#if hienTai}
 		<p class="nguon">
-			{hienTai.nguon === 'cu' ? 'Video mẫu' : 'Video mẫu: Từ điển Ngôn ngữ ký hiệu, dự án QIPEDC, Bộ GD&ĐT'}{hienTai.mien
-				? ` · Ký hiệu ${TEN_MIEN[hienTai.mien]}`
+			{hienTai.nguon === 'cu'
+				? tt('Video mẫu', 'Sample video')
+				: tt('Video mẫu: Từ điển Ngôn ngữ ký hiệu, dự án QIPEDC, Bộ GD&ĐT', 'Sample video: Vietnamese Sign Language Dictionary, QIPEDC project, Ministry of Education and Training')}{hienTai.mien
+				? ` · ${tt('Ký hiệu', 'Sign variant:')} ${TEN_MIEN[hienTai.mien]}`
 				: ''}
 		</p>
 	{/if}

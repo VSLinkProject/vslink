@@ -1,7 +1,7 @@
 <!--
 	Do vui 2 kieu:
 	  xem: xem video mau -> chon nghia dung trong 4 dap an (nhieu cung chu de cho kho).
-	  ky : Meo dua mot tu -> ban ky truoc camera -> mo hinh cham (hang 1 = dung).
+	  ky : Mèo dua mot tu -> ban ky truoc camera -> mo hinh cham (hang 1 = dung).
 	Kieu "ky" ghi vao tien do on tap (hop Leitner); kieu "xem" chi tinh ngay hoc.
 -->
 <script lang="ts">
@@ -22,6 +22,7 @@
 	import { NHAN, TEN_CHU_DE, TU_VUNG, tuTheoChuDe, xaoTron, type Tu } from '$lib/loi/tu-vung';
 	import { tienDo } from '$lib/kho/tien-do.svelte';
 	import type { TamTrang } from '$lib/meo/loi-meo';
+	import { t as tt, laEn, nghiaTu, tenChuDe } from '$lib/ngon-ngu.svelte';
 	import Eye from '@lucide/svelte/icons/eye';
 	import Hand from '@lucide/svelte/icons/hand';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
@@ -172,7 +173,7 @@
 				c.soLan++;
 			} catch (e) {
 				console.error(e);
-				thongBao = 'Mèo chưa sẵn sàng nhận dạng, có thể do mạng yếu. Tải lại trang rồi thử nhé.';
+				thongBao = tt('Mèo chưa sẵn sàng nhận dạng, có thể do mạng yếu. Tải lại trang rồi thử nhé.', 'Mèo is not ready yet, maybe the network is slow. Reload the page and try again.');
 			} finally {
 				dangCham = false;
 			}
@@ -204,10 +205,10 @@
 	const ketLuanCuoi = $derived.by(() => {
 		const n = tinh.length || 1;
 		const r = soDung / n;
-		if (r >= 0.9) return { tam: 'vui' as TamTrang, cau: 'Xuất sắc! Mèo phải vẫy đuôi liên tục luôn nè!' };
-		if (r >= 0.6) return { tam: 'vui' as TamTrang, cau: 'Giỏi lắm! Ôn thêm mấy từ còn sai là thành cao thủ.' };
-		if (r >= 0.3) return { tam: 'co-vu' as TamTrang, cau: 'Khá lắm rồi! Xem lại video mẫu các từ sai rồi chơi lại nha.' };
-		return { tam: 'co-vu' as TamTrang, cau: 'Ai mới học cũng vậy mà! Tập từng từ ở mục Học rồi quay lại thử sức nhé.' };
+		if (r >= 0.9) return { tam: 'vui' as TamTrang, cau: tt('Xuất sắc! Mèo phải vẫy đuôi liên tục luôn nè!', 'Excellent! Mèo can’t stop wagging!') };
+		if (r >= 0.6) return { tam: 'vui' as TamTrang, cau: tt('Giỏi lắm! Ôn thêm mấy từ còn sai là thành cao thủ.', 'Great job! Review the few you missed and you’ll be a pro.') };
+		if (r >= 0.3) return { tam: 'co-vu' as TamTrang, cau: tt('Khá lắm rồi! Xem lại video mẫu các từ sai rồi chơi lại nha.', 'Not bad! Rewatch the videos for the ones you missed, then play again.') };
+		return { tam: 'co-vu' as TamTrang, cau: tt('Ai mới học cũng vậy mà! Tập từng từ ở mục Học rồi quay lại thử sức nhé.', 'Everyone starts here! Practise each word in Learn, then come back.') };
 	});
 
 	function phim(e: KeyboardEvent) {
@@ -228,16 +229,16 @@
 	});
 </script>
 
-<svelte:head><title>Đố vui · VSLink</title></svelte:head>
+<svelte:head><title>{tt('Đố vui', 'Quiz')} · VSLink</title></svelte:head>
 <svelte:window onkeydown={phim} />
 
 <div class="khung-trang">
 	{#if man === 'chon'}
 		<header class="dau-trang">
 			<div>
-				<p class="nhan-nho">Đố vui</p>
-				<h1>Thử tài cùng Mèo</h1>
-				<p class="phu-de">Chơi vài phút mỗi ngày để nhớ lâu hơn. Chọn kiểu chơi và chủ đề nhé!</p>
+				<p class="nhan-nho">{tt('Đố vui', 'Quiz')}</p>
+				<h1>{tt('Thử tài cùng Mèo', 'Test yourself with Mèo')}</h1>
+				<p class="phu-de">{tt('Chơi vài phút mỗi ngày để nhớ lâu hơn. Chọn kiểu chơi và chủ đề nhé!', 'Play a few minutes a day to remember longer. Pick a mode and a topic!')}</p>
 			</div>
 			<Meo tamTrang="co-vu" kichThuoc={120} />
 		</header>
@@ -250,53 +251,52 @@
 				disabled={!daNapVideo || nguonXem.length < 4}
 			>
 				<span class="bieu-tuong xanh"><Eye size={28} /></span>
-				<h2>Xem ký hiệu, đoán nghĩa</h2>
-				<p class="phu-de">Xem video mẫu rồi chọn nghĩa đúng trong 4 đáp án. Mỗi lượt có {SO_CAU.xem} câu.</p>
+				<h2>{tt('Xem ký hiệu, đoán nghĩa', 'Watch the sign, guess the word')}</h2>
+				<p class="phu-de">{tt(`Xem video mẫu rồi chọn nghĩa đúng trong 4 đáp án. Mỗi lượt có ${SO_CAU.xem} câu.`, `Watch a reference video and pick the right meaning from 4 options. ${SO_CAU.xem} questions per round.`)}</p>
 				{#if daNapVideo && nguonXem.length < 4}
 					<p class="tam-khoa" data-testid="xem-tam-khoa">
-						Nhóm đang duyệt lại video mẫu cho đúng cách ký ({coVideo.length}/400 từ đã xong). Quay lại sau nhé!
+						{tt(`Nhóm đang duyệt lại video mẫu cho đúng cách ký (${coVideo.length}/400 từ đã xong). Quay lại sau nhé!`, `The team is still reviewing reference videos (${coVideo.length}/400 done). Check back later!`)}
 					</p>
 				{:else if daNapVideo && coVideoChuDe.length < 4 && chuDe !== 'tat-ca'}
-					<p class="tam-khoa">Chủ đề này chưa đủ video mẫu, nên Mèo sẽ hỏi từ ở mọi chủ đề.</p>
+					<p class="tam-khoa">{tt('Chủ đề này chưa đủ video mẫu, nên Mèo sẽ hỏi từ ở mọi chủ đề.', 'This topic does not have enough videos yet, so Mèo will ask words from all topics.')}</p>
 				{:else}
-					<span class="nut">Chơi ngay <ArrowRight size={18} /></span>
+					<span class="nut">{tt('Chơi ngay', 'Play')} <ArrowRight size={18} /></span>
 				{/if}
 			</button>
 			<button class="the kieu" onclick={() => batDau('ky')} data-testid="choi-ky">
 				<span class="bieu-tuong cam"><Hand size={28} /></span>
-				<h2>Thấy chữ, tự ký</h2>
+				<h2>{tt('Thấy chữ, tự ký', 'See the word, sign it')}</h2>
 				<p class="phu-de">
-					Mèo đưa ra một từ, bạn ký lại trước camera. Mỗi lượt có {SO_CAU.ky} câu, ưu tiên những từ bạn sắp quên. Kết quả
-					được ghi vào tiến độ.
+					{tt(`Mèo đưa ra một từ, bạn ký lại trước camera. Mỗi lượt có ${SO_CAU.ky} câu, ưu tiên những từ bạn sắp quên. Kết quả được ghi vào tiến độ.`, `Mèo shows a word, you sign it to the camera. ${SO_CAU.ky} questions per round, favouring words you are about to forget. Results count toward your progress.`)}
 				</p>
-				<span class="nut">Chơi ngay <ArrowRight size={18} /></span>
+				<span class="nut">{tt('Chơi ngay', 'Play')} <ArrowRight size={18} /></span>
 			</button>
 		</div>
 
 		<section class="the chon-chu-de">
-			<h2 class="tieu-de-nho">Chủ đề</h2>
+			<h2 class="tieu-de-nho">{tt('Chủ đề', 'Topics')}</h2>
 			<div class="chip-ds">
-				<button class="chip" aria-pressed={chuDe === 'tat-ca'} onclick={() => (chuDe = 'tat-ca')}>Mọi chủ đề</button>
+				<button class="chip" aria-pressed={chuDe === 'tat-ca'} onclick={() => (chuDe = 'tat-ca')}>{tt('Mọi chủ đề', 'All topics')}</button>
 				{#each TU_VUNG.chu_de as c (c.ma)}
-					<button class="chip" aria-pressed={chuDe === c.ma} onclick={() => (chuDe = c.ma)}>{c.ten}</button>
+					<button class="chip" aria-pressed={chuDe === c.ma} onclick={() => (chuDe = c.ma)}>{tenChuDe(c.ma, c.ten)}</button>
 				{/each}
 			</div>
 		</section>
 	{:else if man === 'choi' && cau}
 		<div class="thanh-cau">
-			<button class="nut vien nho" onclick={() => ((man = 'chon'), phien.dung())}>Thoát</button>
-			<ol class="cham-cau" aria-label="Tiến độ trò chơi">
+			<button class="nut vien nho" onclick={() => ((man = 'chon'), phien.dung())}>{tt('Thoát', 'Exit')}</button>
+			<ol class="cham-cau" aria-label={tt('Tiến độ trò chơi', 'Game progress')}>
 				{#each ds as c, j (j)}
 					<li class:hien-tai={j === k} data-kq={kqCau(c)}></li>
 				{/each}
 			</ol>
-			<span class="diem">Câu {k + 1}/{ds.length} · <b>{soDung}</b> đúng</span>
+			<span class="diem">{tt('Câu', 'Question')} {k + 1}/{ds.length} · <b>{soDung}</b> {tt('đúng', 'correct')}</span>
 		</div>
 
 		{#if kieu === 'xem'}
 			<div class="luoi-xem">
 				<section class="the">
-					<h2 class="tieu-de-nho">Ký hiệu này nghĩa là gì?</h2>
+					<h2 class="tieu-de-nho">{tt('Ký hiệu này nghĩa là gì?', 'What does this sign mean?')}</h2>
 					{#key k}
 						<VideoMau
 							ds={videoCua(tepVideo, cau.tu).ds.slice(0, 1)}
@@ -306,7 +306,7 @@
 					{/key}
 				</section>
 				<section class="the cot-dap-an">
-					<div class="dap-an" role="group" aria-label="Đáp án">
+					<div class="dap-an" role="group" aria-label={tt('Đáp án', 'Answers')}>
 						{#each cau.lua as t, j (t.i)}
 							<button
 								class="lua"
@@ -317,7 +317,7 @@
 								onclick={() => chon(t)}
 							>
 								<kbd>{j + 1}</kbd>
-								{t.tu}
+								<span class="lua-chu"><span lang="vi">{t.tu}</span>{#if laEn()}<small>{nghiaTu(t.i)}</small>{/if}</span>
 								{#if cau.chon !== null && t.i === cau.tu.i}<Check size={20} />{:else if cau.chon === t.i}<X size={20} />{/if}
 							</button>
 						{/each}
@@ -328,22 +328,22 @@
 								{tamTrang}
 								kichThuoc={84}
 								cau={cau.chon === cau.tu.i
-									? 'Chuẩn luôn! Mắt tinh ghê.'
-									: `Chưa đúng rồi, đây là “${cau.tu.tu}”. Xem lại video một lần nữa cho nhớ nha.`}
+									? tt('Chuẩn luôn! Mắt tinh ghê.', 'Spot on! Sharp eyes.')
+									: tt(`Chưa đúng rồi, đây là “${cau.tu.tu}”. Xem lại video một lần nữa cho nhớ nha.`, `Not quite, this is “${cau.tu.tu}” (${nghiaTu(cau.tu.i)}). Watch the video once more to remember it.`)}
 							/>
 							<div class="nut-ds">
 								<button class="nut" onclick={cauTiep} data-testid="cau-tiep">
-									{k + 1 < ds.length ? 'Câu tiếp theo' : 'Xem kết quả'}
+									{k + 1 < ds.length ? tt('Câu tiếp theo', 'Next question') : tt('Xem kết quả', 'See results')}
 									<ArrowRight size={18} />
 								</button>
 								{#if cau.chon !== cau.tu.i}
-									<a class="nut vien" href="{base}/hoc/?tu={cau.tu.i}" target="_blank" rel="noopener">Tập từ này</a>
+									<a class="nut vien" href="{base}/hoc/?tu={cau.tu.i}" target="_blank" rel="noopener">{tt('Tập từ này', 'Practise this word')}</a>
 								{/if}
 							</div>
 						</div>
 					{:else}
-						<p class="goi-y-phim">Mẹo: bấm phím 1–4 để chọn nhanh.</p>
-						<button class="nut-chu" onclick={boQua}><SkipForward size={16} /> Video không chạy? Bỏ qua câu này</button>
+						<p class="goi-y-phim">{tt('Mẹo: bấm phím 1–4 để chọn nhanh.', 'Tip: press keys 1–4 to answer quickly.')}</p>
+						<button class="nut-chu" onclick={boQua}><SkipForward size={16} /> {tt('Video không chạy? Bỏ qua câu này', 'Video not playing? Skip this question')}</button>
 					{/if}
 				</section>
 			</div>
@@ -351,43 +351,44 @@
 			<div class="luoi-ky">
 				<section class="the o-cam">
 					{#if giaLap}
-						<p class="gia-lap">Chế độ giả lập: “người que” tự ký, không dùng camera.</p>
+						<p class="gia-lap">{tt('Chế độ giả lập: “người que” tự ký, không dùng camera.', 'Simulation mode: a stick figure signs, no camera used.')}</p>
 					{/if}
-					<KhungCamera {phien} {giaLap} goiY="Giơ tay lên và ký “{cau.tu.tu}”!" />
+					<KhungCamera {phien} {giaLap} goiY={tt(`Giơ tay lên và ký “${cau.tu.tu}”!`, `Raise your hands and sign “${cau.tu.tu}”!`)} />
 				</section>
 				<section class="the de-bai" aria-live="polite">
-					<p class="nhan-nho">Ký từ này</p>
+					<p class="nhan-nho">{tt('Ký từ này', 'Sign this word')}</p>
 					{#key k}
-						<p class="tu-de" in:scale={{ start: 0.9, duration: 200 }} data-testid="tu-de">{cau.tu.tu}</p>
+						<p class="tu-de" in:scale={{ start: 0.9, duration: 200 }} data-testid="tu-de" lang="vi">{cau.tu.tu}</p>
+						{#if laEn()}<p class="nghia-de">“{nghiaTu(cau.tu.i)}”</p>{/if}
 					{/key}
-					<p class="chu-de-nho">{TEN_CHU_DE[cau.tu.chu_de]}</p>
+					<p class="chu-de-nho">{tenChuDe(cau.tu.chu_de, TEN_CHU_DE[cau.tu.chu_de])}</p>
 					<BongMeo {tamTrang} kichThuoc={84} dangNghi={dangCham}>
 						<p data-testid="phan-hoi-ky">
-							{#if cau.ket === 'dung'}Đúng rồi! Mèo nhận ra “{cau.tu.tu}” ngay.
-							{:else if cau.ket === 'gan-dung'}Gần đúng rồi! Mèo thấy hơi giống “{cau.tuDoan}” hơn một chút.
-							{:else if cau.ket === 'chua-dung'}Mèo thấy giống “{cau.tuDoan}” hơn. Thử lại hoặc xem gợi ý nhé.
+							{#if cau.ket === 'dung'}{tt(`Đúng rồi! Mèo nhận ra “${cau.tu.tu}” ngay.`, `Correct! Mèo recognised “${cau.tu.tu}” right away.`)}
+							{:else if cau.ket === 'gan-dung'}{tt(`Gần đúng rồi! Mèo thấy hơi giống “${cau.tuDoan}” hơn một chút.`, `Almost! It looked a little more like “${cau.tuDoan}” to Mèo.`)}
+							{:else if cau.ket === 'chua-dung'}{tt(`Mèo thấy giống “${cau.tuDoan}” hơn. Thử lại hoặc xem gợi ý nhé.`, `Mèo saw “${cau.tuDoan}” instead. Try again or watch the hint.`)}
 							{:else if thongBao}{thongBao}
-							{:else}Ký từ này trước camera, ký xong hạ tay xuống nhé!{/if}
+							{:else}{tt('Ký từ này trước camera, ký xong hạ tay xuống nhé!', 'Sign this word to the camera, then lower your hands!')}{/if}
 						</p>
 					</BongMeo>
 					<div class="nut-ds">
 						{#if cau.ket}
 							<button class="nut" onclick={cauTiep} data-testid="cau-tiep">
-								{k + 1 < ds.length ? 'Câu tiếp theo' : 'Xem kết quả'}
+								{k + 1 < ds.length ? tt('Câu tiếp theo', 'Next question') : tt('Xem kết quả', 'See results')}
 								<ArrowRight size={18} />
 							</button>
 							{#if cau.ket !== 'dung'}
-								<button class="nut phu" onclick={thuLai}><RotateCcw size={18} /> Thử lại</button>
+								<button class="nut phu" onclick={thuLai}><RotateCcw size={18} /> {tt('Thử lại', 'Try again')}</button>
 							{/if}
 						{:else}
 							<button class="nut phu" onclick={() => (cau.xemGoiY = true)} disabled={cau.xemGoiY}>
-								<Lightbulb size={18} /> Xem gợi ý
+								<Lightbulb size={18} /> {tt('Xem gợi ý', 'Show hint')}
 							</button>
-							<button class="nut vien" onclick={boQua}><SkipForward size={18} /> Bỏ qua</button>
+							<button class="nut vien" onclick={boQua}><SkipForward size={18} /> {tt('Bỏ qua', 'Skip')}</button>
 						{/if}
 					</div>
 					{#if cau.xemGoiY}
-						<p class="nho">Đã xem gợi ý: câu này không tính vào lịch ôn tập.</p>
+						<p class="nho">{tt('Đã xem gợi ý: câu này không tính vào lịch ôn tập.', 'Hint used: this question will not count toward your review schedule.')}</p>
 						{@const v = videoCua(tepVideo, cau.tu)}
 						<VideoMau ds={v.ds} tu={cau.tu.tu} i={cau.tu.i} canhBao={v.canhBao} guongMacDinh />
 					{/if}
@@ -399,10 +400,10 @@
 			<div class="tong-ket-dau">
 				<Meo tamTrang={ketLuanCuoi.tam} kichThuoc={130} />
 				<div>
-					<p class="nhan-nho"><PartyPopper size={16} /> Xong rồi!</p>
+					<p class="nhan-nho"><PartyPopper size={16} /> {tt('Xong rồi!', 'Done!')}</p>
 					<p class="diem-lon">{soDung}<span>/{tinh.length}</span></p>
 					<p>
-						câu đúng{#if soGanDung}, {soGanDung} câu gần đúng{/if}.
+						{tt('câu đúng', 'correct')}{#if soGanDung}, {soGanDung} {tt('câu gần đúng', 'almost right')}{/if}.
 						{ketLuanCuoi.cau}
 					</p>
 				</div>
@@ -413,17 +414,17 @@
 						<span class="dau-kq">
 							{#if c.boQua}–{:else if dungCau(c)}<Check size={16} />{:else}<X size={16} />{/if}
 						</span>
-						<span class="ten">{c.tu.tu}</span>
+						<span class="ten"><span lang="vi">{c.tu.tu}</span>{#if laEn()} <small>{nghiaTu(c.tu.i)}</small>{/if}</span>
 						{#if !c.boQua && !dungCau(c)}
-							<a href="{base}/hoc/?tu={c.tu.i}">Tập từ này</a>
+							<a href="{base}/hoc/?tu={c.tu.i}">{tt('Tập từ này', 'Practise this word')}</a>
 						{/if}
 					</li>
 				{/each}
 			</ul>
 			<div class="nut-ds">
-				<button class="nut" onclick={() => batDau(kieu)}><RotateCcw size={18} /> Chơi lại</button>
-				<button class="nut phu" onclick={() => (man = 'chon')}>Đổi kiểu chơi</button>
-				<a class="nut vien" href="{base}/tien-do/">Xem tiến độ</a>
+				<button class="nut" onclick={() => batDau(kieu)}><RotateCcw size={18} /> {tt('Chơi lại', 'Play again')}</button>
+				<button class="nut phu" onclick={() => (man = 'chon')}>{tt('Đổi kiểu chơi', 'Change mode')}</button>
+				<a class="nut vien" href="{base}/tien-do/">{tt('Xem tiến độ', 'See progress')}</a>
 			</div>
 		</section>
 	{/if}
@@ -661,6 +662,23 @@
 	}
 	.de-bai .nhan-nho {
 		margin: 0;
+	}
+	.lua-chu {
+		display: flex;
+		flex-direction: column;
+		line-height: 1.2;
+	}
+	.lua-chu small,
+	.ten small {
+		font-size: 0.78rem;
+		font-weight: 700;
+		color: var(--chu-phu);
+	}
+	.nghia-de {
+		margin: 4px 0 0;
+		font-size: 1.1rem;
+		font-weight: 800;
+		color: var(--chu-phu);
 	}
 	.tu-de {
 		margin: 0;

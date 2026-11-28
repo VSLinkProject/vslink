@@ -3,6 +3,7 @@
 import { DUONG_DAN } from '$lib/loi/duong-dan';
 import type { DuKien } from '$lib/loi/danh-gia';
 import { cauMeoMau } from './loi-meo';
+import { laEn } from '$lib/ngon-ngu.svelte';
 
 type CauHinh = { meo_api?: string };
 let cauHinhHua: Promise<CauHinh> | null = null;
@@ -44,8 +45,9 @@ export function goiGon(d: DuKien) {
 }
 
 export async function hoiMeo(d: DuKien, { choToiDa = 12000 } = {}): Promise<LoiMeo> {
-	const { meo_api } = await napCauHinh();
-	if (meo_api) {
+		const { meo_api } = await napCauHinh();
+	// Worker (Gemini) viet tieng Viet -> giao dien EN dung loi soan san tieng Anh.
+	if (meo_api && !laEn()) {
 		const ctrl = new AbortController();
 		const hen = setTimeout(() => ctrl.abort(), choToiDa);
 		try {

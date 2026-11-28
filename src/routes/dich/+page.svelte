@@ -25,6 +25,7 @@
 	import { napCauHinh } from '$lib/meo/hoi-meo';
 	import { ghepCau, themTu, TOI_DA_TU, tuDaDoi, type KetQuaCau, type TuTrongCau } from '$lib/cau/ghep-cau';
 	import { moGopY } from '$lib/gop-y/gop-y.svelte';
+	import { t as tt, laEn, nghiaTu } from '$lib/ngon-ngu.svelte';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import MessagesSquare from '@lucide/svelte/icons/messages-square';
 	import MessageCircleWarning from '@lucide/svelte/icons/message-circle-warning';
@@ -108,7 +109,7 @@
 			}
 		} catch (e) {
 			console.error(e);
-			loiCham = 'Mèo chưa sẵn sàng nhận dạng, có thể do mạng yếu khi tải lần đầu. Tải lại trang rồi thử nhé.';
+			loiCham = tt('Mèo chưa sẵn sàng nhận dạng, có thể do mạng yếu khi tải lần đầu. Tải lại trang rồi thử nhé.', 'Mèo is not ready yet, maybe the network was slow on first load. Reload the page and try again.');
 		}
 	}
 
@@ -141,7 +142,7 @@
 	function nhanTep(f: File | undefined | null) {
 		if (!f) return;
 		if (!f.type.startsWith('video/') && !/\.(mp4|webm|mov|m4v|ogv)$/i.test(f.name)) {
-			loiVideo = 'Tệp này không phải video. Chọn tệp .mp4, .webm hoặc .mov nhé.';
+			loiVideo = tt('Tệp này không phải video. Chọn tệp .mp4, .webm hoặc .mov nhé.', 'This file is not a video. Please choose an .mp4, .webm or .mov file.');
 			return;
 		}
 		if (urlXem) URL.revokeObjectURL(urlXem);
@@ -161,7 +162,7 @@
 			const kq = await docVideo(tep, { latGuong, onTienTrinh: (p) => (tienTrinh = p) });
 			const coNguoi = kq.khung.filter((k) => k.tinHieu.coNguoi).length;
 			if (kq.khung.length < 5 || coNguoi < kq.khung.length * 0.3) {
-				loiVideo = 'Mèo không thấy rõ người trong video. Quay sao cho thấy từ đầu đến bụng và đủ sáng nhé.';
+				loiVideo = tt('Mèo không thấy rõ người trong video. Quay sao cho thấy từ đầu đến bụng và đủ sáng nhé.', 'Mèo cannot see the signer clearly. Film from head to waist with enough light.');
 				return;
 			}
 			doanCat = { tu: kq.catTu, den: kq.catDen };
@@ -170,8 +171,8 @@
 			console.error(e);
 			loiVideo =
 				e instanceof LoiMediaPipe
-					? 'Mèo chưa tải được bộ nhận dáng người. Kiểm tra mạng rồi bấm “Đoán lại” nhé.'
-					: `Mèo không đọc được video này (${(e as Error)?.message ?? e}). Thử video .mp4 hoặc .webm khác nhé.`;
+					? tt('Mèo chưa tải được bộ nhận dáng người. Kiểm tra mạng rồi bấm “Đoán lại” nhé.', 'Mèo could not load the pose detector. Check your network, then press “Guess again”.')
+					: tt(`Mèo không đọc được video này (${(e as Error)?.message ?? e}). Thử video .mp4 hoặc .webm khác nhé.`, `Mèo could not read this video (${(e as Error)?.message ?? e}). Try another .mp4 or .webm file.`);
 		} finally {
 			dangDoc = false;
 		}
@@ -183,20 +184,20 @@
 		thongBao = null;
 	}
 
-	const TIEU_DE: Record<Che, { h1: string; mo_ta: string }> = {
+	const TIEU_DE: Record<Che, { h1: string; mo_ta: string }> = $derived({
 		'truc-tiep': {
-			h1: 'Bạn ký, Mèo đoán!',
-			mo_ta: 'Giơ tay lên ký một từ rồi hạ tay xuống. Mèo tự biết lúc bạn bắt đầu và kết thúc, không cần bấm nút.'
+			h1: tt('Bạn ký, Mèo đoán!', 'You sign, Mèo guesses!'),
+			mo_ta: tt('Giơ tay lên ký một từ rồi hạ tay xuống. Mèo tự biết lúc bạn bắt đầu và kết thúc, không cần bấm nút.', 'Raise your hands, sign one word, then lower them. Mèo knows when you start and stop, no button needed.')
 		},
 		cau: {
-			h1: 'Ký từng từ, Mèo ghép thành câu',
-			mo_ta: 'Ký lần lượt từng từ và hạ tay xuống giữa các từ. Nghỉ 3 giây là Mèo sắp xếp thành một câu tiếng Việt.'
+			h1: tt('Ký từng từ, Mèo ghép thành câu', 'Sign word by word, Mèo builds a sentence'),
+			mo_ta: tt('Ký lần lượt từng từ và hạ tay xuống giữa các từ. Nghỉ 3 giây là Mèo sắp xếp thành một câu tiếng Việt.', 'Sign one word at a time, lowering your hands between words. Pause for 3 seconds and Mèo arranges them into a Vietnamese sentence.')
 		},
 		video: {
-			h1: 'Gửi video, Mèo đoán!',
-			mo_ta: 'Chọn một video ngắn quay một từ ký hiệu. Video chỉ được xử lý trên máy bạn.'
+			h1: tt('Gửi video, Mèo đoán!', 'Send a video, Mèo guesses!'),
+			mo_ta: tt('Chọn một video ngắn quay một từ ký hiệu. Video chỉ được xử lý trên máy bạn.', 'Choose a short video of one sign. The video is processed only on your device.')
 		}
-	};
+	});
 
 	onMount(() => {
 		giaLap = page.url.searchParams.has('gia-lap');
@@ -209,21 +210,21 @@
 	});
 </script>
 
-<svelte:head><title>Dịch ký hiệu · VSLink</title></svelte:head>
+<svelte:head><title>{tt('Dịch ký hiệu', 'Translate signs')} · VSLink</title></svelte:head>
 
 <div class="khung-trang">
 	<header class="dau-trang">
 		<div>
-			<p class="nhan-nho">Thông dịch</p>
+			<p class="nhan-nho">{tt('Thông dịch', 'Translate')}</p>
 			<h1>{TIEU_DE[che].h1}</h1>
 			<p class="phu-de">{TIEU_DE[che].mo_ta}</p>
 		</div>
-		<div class="tab" role="tablist" aria-label="Cách dịch">
+		<div class="tab" role="tablist" aria-label={tt('Cách dịch', 'Translation mode')}>
 			<button role="tab" aria-selected={che === 'truc-tiep'} onclick={() => doiChe('truc-tiep')}>
-				<Camera size={18} /> Từng từ
+				<Camera size={18} /> {tt('Từng từ', 'Single word')}
 			</button>
 			<button role="tab" aria-selected={che === 'cau'} onclick={() => doiChe('cau')} data-testid="che-cau">
-				<MessagesSquare size={18} /> Ghép câu
+				<MessagesSquare size={18} /> {tt('Ghép câu', 'Sentence')}
 			</button>
 			<button role="tab" aria-selected={che === 'video'} onclick={() => doiChe('video')}>
 				<Upload size={18} /> Video
@@ -235,12 +236,12 @@
 		<section class="the cot-nhap">
 			{#if che !== 'video'}
 				{#if giaLap}
-					<p class="gia-lap">Chế độ giả lập: một “người que” tự ký để thử cả luồng xử lý, không dùng camera.</p>
+					<p class="gia-lap">{tt('Chế độ giả lập: một “người que” tự ký để thử cả luồng xử lý, không dùng camera.', 'Simulation mode: a stick figure signs by itself to test the whole pipeline, no camera used.')}</p>
 				{/if}
 				<KhungCamera
 					{phien}
 					{giaLap}
-					goiY={cheDoCau ? (dayCau.length ? 'Ký từ tiếp theo nhé!' : 'Giơ tay lên và ký từ đầu tiên nhé!') : undefined}
+					goiY={cheDoCau ? (dayCau.length ? tt('Ký từ tiếp theo nhé!', 'Sign the next word!') : tt('Giơ tay lên và ký từ đầu tiên nhé!', 'Raise your hands and sign the first word!')) : undefined}
 				>
 					{#if cheDoCau}
 						{#if dayCau.length}
@@ -248,7 +249,7 @@
 							<div class="phu-de-cau" data-testid="phu-de-cau">
 								<span class="tu-cam">{dayCau.map((t) => t.ungVien[0].tu).join(' · ')}</span>
 								{#if dangGhep}
-									<span class="cau-cam">Mèo đang ghép câu…</span>
+									<span class="cau-cam">{tt('Mèo đang ghép câu…', 'Mèo is building the sentence…')}</span>
 								{:else if ketQuaCau}
 									<span class="cau-cam">{ketQuaCau.cau}</span>
 								{/if}
@@ -286,14 +287,14 @@
 							onchange={(e) => nhanTep(e.currentTarget.files?.[0])}
 						/>
 						<Upload size={30} />
-						<b>Chọn video hoặc kéo thả vào đây</b>
-						<small>Video ngắn 1–12 giây, quay một từ, thấy từ đầu đến bụng. Video không rời khỏi máy bạn.</small>
+						<b>{tt('Chọn video hoặc kéo thả vào đây', 'Choose a video or drop it here')}</b>
+						<small>{tt('Video ngắn 1–12 giây, quay một từ, thấy từ đầu đến bụng. Video không rời khỏi máy bạn.', 'A 1–12 second clip of one sign, head to waist in frame. The video never leaves your device.')}</small>
 					</label>
 					<label class="cong-tac">
 						<input type="checkbox" bind:checked={latGuong} />
 						<span>
-							Video quay kiểu <b>soi gương</b>
-							<small>Bật nếu chữ trong video bị ngược (camera trước của một số điện thoại).</small>
+							{#if laEn()}<b>Mirrored</b> video{:else}Video quay kiểu <b>soi gương</b>{/if}
+							<small>{tt('Bật nếu chữ trong video bị ngược (camera trước của một số điện thoại).', 'Turn on if text in the video appears reversed (some phone front cameras).')}</small>
 						</span>
 					</label>
 					{#if urlXem}
@@ -303,15 +304,15 @@
 					{#if dangDoc}
 						<div class="tien-trinh" role="status">
 							<progress value={tienTrinh} max="1"></progress>
-							<span>Mèo đang xem từng hình… {Math.round(tienTrinh * 100)}%</span>
+							<span>{tt('Mèo đang xem từng hình…', 'Mèo is watching frame by frame…')} {Math.round(tienTrinh * 100)}%</span>
 						</div>
 					{/if}
 					{#if doanCat && !dangDoc}
-						<p class="nho">Mèo cắt đoạn ký từ giây {soGiay(doanCat.tu)} đến {soGiay(doanCat.den)}.</p>
+						<p class="nho">{tt(`Mèo cắt đoạn ký từ giây ${soGiay(doanCat.tu)} đến ${soGiay(doanCat.den)}.`, `Mèo trimmed the sign from ${soGiay(doanCat.tu)} to ${soGiay(doanCat.den)}.`)}</p>
 					{/if}
 					{#if loiVideo}<p class="loi">{loiVideo}</p>{/if}
 					{#if tep && !dangDoc}
-						<button class="nut phu" onclick={xuLyVideo}><RotateCw size={18} /> Đoán lại</button>
+						<button class="nut phu" onclick={xuLyVideo}><RotateCw size={18} /> {tt('Đoán lại', 'Guess again')}</button>
 					{/if}
 				</div>
 			{/if}
@@ -326,7 +327,7 @@
 				{/if}
 				<div class="khung-cau" data-testid="khung-cau">
 					{#if dayCau.length}
-						<ol class="day-cau" aria-label="Các từ đã ký">
+						<ol class="day-cau" aria-label={tt('Các từ đã ký', 'Signed words')}>
 							{#each dayCau as t, k (t.id)}
 								<li
 									class="chip"
@@ -337,15 +338,15 @@
 										class="tu-nut"
 										onclick={() => (moChon = moChon === t.id ? null : t.id)}
 										aria-expanded={moChon === t.id}
-										aria-label="Từ thứ {k + 1}: {t.ungVien[0].tu}. Bấm để đổi từ khác"
+										aria-label={tt(`Từ thứ ${k + 1}: ${t.ungVien[0].tu}. Bấm để đổi từ khác`, `Word ${k + 1}: ${t.ungVien[0].tu}. Click to change it`)}
 									>
 										<span class="so">{k + 1}</span>
-										{t.ungVien[0].tu}
+										{t.ungVien[0].tu}{#if laEn()}<small class="nghia">{nghiaTu(t.ungVien[0].i)}</small>{/if}
 									</button>
 									<button
 										class="xoa-tu"
 										onclick={() => doiDayCau(dayCau.filter((x) => x.id !== t.id))}
-										aria-label="Bỏ từ {t.ungVien[0].tu}"><X size={14} /></button
+										aria-label={tt(`Bỏ từ ${t.ungVien[0].tu}`, `Remove ${t.ungVien[0].tu}`)}><X size={14} /></button
 									>
 								</li>
 							{/each}
@@ -353,52 +354,59 @@
 						{#each dayCau.filter((t) => t.id === moChon) as t (t.id)}
 							<div class="doi-tu" data-testid="doi-tu">
 								{#if t.ungVien.length > 1}
-									<span>Không phải “{t.ungVien[0].tu}”? Chọn từ đúng:</span>
+									<span>{tt(`Không phải “${t.ungVien[0].tu}”? Chọn từ đúng:`, `Not “${t.ungVien[0].tu}”? Pick the right word:`)}</span>
 									<div class="chip-ds">
 										{#each t.ungVien.slice(1) as u (u.i)}
-											<button class="chip" onclick={() => chonTu(t.id, u)}>{u.tu}</button>
+											<button class="chip" onclick={() => chonTu(t.id, u)} title={laEn() ? nghiaTu(u.i) : undefined}>{u.tu}</button>
 										{/each}
 									</div>
 								{:else}
-									<span>Bạn đã chọn từ này. Nếu vẫn chưa đúng, bấm × để bỏ rồi ký lại.</span>
+									<span>{tt('Bạn đã chọn từ này. Nếu vẫn chưa đúng, bấm × để bỏ rồi ký lại.', 'You picked this word. If it is still wrong, press × to remove it and sign again.')}</span>
 								{/if}
 							</div>
 						{/each}
-						{#if dayCau.length >= TOI_DA_TU}<p class="nho">Đã đủ {TOI_DA_TU} từ. Bấm “Dịch thành câu” nhé.</p>{/if}
+						{#if dayCau.length >= TOI_DA_TU}<p class="nho">{tt(`Đã đủ ${TOI_DA_TU} từ. Bấm “Dịch thành câu” nhé.`, `That is ${TOI_DA_TU} words, the maximum. Press “Make a sentence”.`)}</p>{/if}
 					{/if}
 
 					{#if dangGhep}
-						<p class="nho" role="status">Mèo đang ghép câu…</p>
+						<p class="nho" role="status">{tt('Mèo đang ghép câu…', 'Mèo is building the sentence…')}</p>
 					{:else if ketQuaCau}
-						<p class="cau-lon" data-testid="cau-ghep">{ketQuaCau.cau}</p>
+						<p class="cau-lon" data-testid="cau-ghep" lang="vi">{ketQuaCau.cau}</p>
+						{#if laEn()}<p class="nho">Word by word: {dayCau.map((t) => nghiaTu(t.ungVien[0].i)).join(" · ")}</p>{/if}
 						{#if ketQuaCau.nguon === 'noi' && dayCau.length > 1}
 							<p class="nho" data-testid="cau-chua-sap-xep">
-								Mèo chưa sắp xếp được thành câu lúc này. Đây là các từ theo thứ tự bạn ký.
+								{tt('Mèo chưa sắp xếp được thành câu lúc này. Đây là các từ theo thứ tự bạn ký.', 'Mèo could not arrange a sentence right now. These are the words in the order you signed them.')}
 							</p>
 						{/if}
 						{#each doiTu as d (d.thay)}
 							<p class="canh-bao">
-								Mèo chọn “{d.tu}” thay cho “{d.thay}” cho hợp nghĩa. Nếu chưa đúng, bấm vào từ đó để đổi.
+								{tt(`Mèo chọn “${d.tu}” thay cho “${d.thay}” cho hợp nghĩa. Nếu chưa đúng, bấm vào từ đó để đổi.`, `Mèo chose “${d.tu}” instead of “${d.thay}” so the sentence makes sense. If that is wrong, click the word to change it.`)}
 							</p>
 						{/each}
 					{:else if !dayCau.length}
 						<BongMeo tamTrang={phien.pha === 'dang-ky' ? 'nghe' : 'cho'}>
-							<p class="meo-noi">Mèo sẵn sàng ghép câu rồi!</p>
+							<p class="meo-noi">{tt('Mèo sẵn sàng ghép câu rồi!', 'Mèo is ready to build a sentence!')}</p>
 						</BongMeo>
 						<ol class="buoc">
+							{#if laEn()}
+							<li><b>Sign one word at a time</b>, lowering your hands after each.</li>
+							<li><b>Pause for 3 seconds.</b> Mèo arranges the words into a sentence.</li>
+							<li><b>Click a word</b> if Mèo got it wrong, then pick the right one.</li>
+							{:else}
 							<li><b>Ký từng từ</b>, hạ tay xuống sau mỗi từ.</li>
 							<li><b>Nghỉ 3 giây.</b> Mèo sẽ sắp xếp các từ thành câu.</li>
 							<li><b>Bấm vào một từ</b> nếu Mèo nhận nhầm để chọn từ đúng.</li>
+							{/if}
 						</ol>
 					{/if}
 
 					{#if dayCau.length}
 						<div class="nut-cau">
 							<button class="nut" onclick={ghep} disabled={dangGhep} data-testid="dich-thanh-cau">
-								<Sparkles size={18} /> Dịch thành câu
+								<Sparkles size={18} /> {tt('Dịch thành câu', 'Make a sentence')}
 							</button>
 							<button class="nut vien" onclick={() => doiDayCau([])}>
-								<Trash size={16} /> Làm lại
+								<Trash size={16} /> {tt('Làm lại', 'Start over')}
 							</button>
 						</div>
 					{/if}
@@ -414,58 +422,71 @@
 								cau: ketQuaCau?.cau
 							})}
 					>
-						<MessageCircleWarning size={16} /> Câu chưa đúng? Báo cho nhóm
+						<MessageCircleWarning size={16} /> {tt('Câu chưa đúng? Báo cho nhóm', 'Wrong sentence? Tell the team')}
 					</button>
 				{/if}
 			{:else if loiCham}
 				<BongMeo tamTrang="boi-roi" cau={loiCham} />
 			{:else if dangCham || dangDoc}
 				<BongMeo tamTrang="suy-nghi" dangNghi />
-				<p class="giua phu-de">{dangDoc ? 'Mèo đang xem video của bạn…' : 'Mèo đang đoán…'}</p>
+				<p class="giua phu-de">{dangDoc ? tt('Mèo đang xem video của bạn…', 'Mèo is watching your video…') : tt('Mèo đang đoán…', 'Mèo is guessing…')}</p>
 			{:else if thongBao}
 				<BongMeo tamTrang="boi-roi" cau={thongBao} />
 			{:else if ketQua && dau}
 				<BongMeo tamTrang={chuaChac ? 'boi-roi' : 'vui'}>
-					<p class="meo-noi">{chuaChac ? 'Hmm… Mèo chưa chắc lắm, có lẽ là' : 'Gâu! Mèo đoán bạn vừa ký'}</p>
-					<p class="tu-lon" data-testid="tu-doan">{dau.tu}</p>
-					<p class="do-chac">Mèo chắc {phanTram(dau.p)}</p>
+					<p class="meo-noi">{chuaChac ? tt('Hmm… Mèo chưa chắc lắm, có lẽ là', 'Hmm… Mèo is not sure, maybe') : tt('Gâu! Mèo đoán bạn vừa ký', 'Woof! Mèo thinks you signed')}</p>
+					<p class="tu-lon" data-testid="tu-doan" lang="vi">{dau.tu}</p>
+					{#if laEn()}<p class="nghia-lon">“{nghiaTu(dau.i)}”</p>{/if}
+					<p class="do-chac">{tt('Mèo chắc', 'Confidence')} {phanTram(dau.p)}</p>
 				</BongMeo>
 				{#if chuaChac}
 					<p class="canh-bao">
-						Mèo chưa chắc lắm, có thể là một trong các từ dưới đây. Thử ký chậm và rõ hơn, hoặc xem video mẫu ở mục Học.
+						{tt('Mèo chưa chắc lắm, có thể là một trong các từ dưới đây. Thử ký chậm và rõ hơn, hoặc xem video mẫu ở mục Học.', 'Mèo is not sure. It may be one of the words below. Try signing slower and more clearly, or watch the reference video in Learn.')}
 					</p>
 				{/if}
 				{#if goiY}<p class="canh-bao">{goiY}</p>{/if}
-				<h2 class="tieu-de-nho">5 từ Mèo nghĩ tới</h2>
+				<h2 class="tieu-de-nho">{tt('5 từ Mèo nghĩ tới', 'Mèo’s top 5 guesses')}</h2>
 				<Top5 ds={ketQua.top} lienKet />
 				<div class="nut-cau">
 					<a class="nut vien hoc-tu" href="{base}/hoc/?tu={dau.i}">
-						<GraduationCap size={18} /> Học ký “{dau.tu}” cho chuẩn
+						<GraduationCap size={18} /> {tt(`Học ký “${dau.tu}” cho chuẩn`, `Learn to sign “${dau.tu}” properly`)}
 					</a>
 					<button
 						class="nut-chu gop-y"
 						onclick={() => moGopY({ trang: 'dich', theLoai: 'doan-sai', tuDoan: ketQua?.top.map((t) => t.tu) ?? [] })}
 					>
-						<MessageCircleWarning size={16} /> Mèo đoán sai? Báo cho nhóm
+						<MessageCircleWarning size={16} /> {tt('Mèo đoán sai? Báo cho nhóm', 'Wrong guess? Tell the team')}
 					</button>
 				</div>
 			{:else}
 				<BongMeo tamTrang={phien.pha === 'dang-ky' ? 'nghe' : 'cho'}>
 					<p class="meo-noi">
-						{phien.pha === 'dang-ky' ? 'Mèo đang nhìn đây, cứ ký tiếp đi…' : 'Mèo sẵn sàng rồi! Làm theo 3 bước nhé:'}
+						{phien.pha === 'dang-ky' ? tt('Mèo đang nhìn đây, cứ ký tiếp đi…', 'Mèo is watching, keep signing…') : tt('Mèo sẵn sàng rồi! Làm theo 3 bước nhé:', 'Mèo is ready! Follow 3 steps:')}
 					</p>
 				</BongMeo>
 				{#if che === 'video'}
 					<ol class="buoc">
+						{#if laEn()}
+						<li><b>Choose a video</b> of one sign, signer visible from head to waist.</li>
+						<li><b>Wait while Mèo watches</b> every frame.</li>
+						<li><b>See the result</b> with Mèo’s top 5 guesses.</li>
+						{:else}
 						<li><b>Chọn video</b> quay một từ, thấy người ký từ đầu đến bụng.</li>
 						<li><b>Chờ Mèo xem</b> từng hình trong video.</li>
 						<li><b>Xem kết quả</b> với 5 từ Mèo nghĩ tới.</li>
+						{/if}
 					</ol>
 				{:else}
 					<ol class="buoc">
+						{#if laEn()}
+						<li><b>Turn on the camera</b> and sit back so it sees you from head to waist.</li>
+						<li><b>Raise your hands and sign</b> one of the 400 words Mèo knows.</li>
+						<li><b>Lower your hands.</b> Mèo guesses and shows 5 possibilities.</li>
+						{:else}
 						<li><b>Bật camera</b>, ngồi lùi ra để camera thấy bạn từ đầu đến bụng.</li>
 						<li><b>Giơ tay lên và ký</b> một từ trong 400 từ Mèo biết.</li>
 						<li><b>Hạ tay xuống.</b> Mèo tự đoán và cho xem 5 khả năng.</li>
+						{/if}
 					</ol>
 				{/if}
 			{/if}
@@ -473,12 +494,12 @@
 			{#if lichSu.length && !cheDoCau}
 				<div class="lich-su">
 					<div class="lich-su-dau">
-						<h2 class="tieu-de-nho">Vừa dịch</h2>
-						<button class="nut-chu" onclick={() => (lichSu = [])} aria-label="Xoá lịch sử"><Trash size={15} /> Xoá</button>
+						<h2 class="tieu-de-nho">{tt('Vừa dịch', 'Recent')}</h2>
+						<button class="nut-chu" onclick={() => (lichSu = [])} aria-label={tt('Xoá lịch sử', 'Clear history')}><Trash size={15} /> {tt('Xoá', 'Clear')}</button>
 					</div>
 					<div class="chip-ds">
 						{#each lichSu as l (l.id)}
-							<a class="chip" href="{base}/hoc/?tu={l.i}" title="Học từ “{l.tu}”">
+							<a class="chip" href="{base}/hoc/?tu={l.i}" title={laEn() ? `${nghiaTu(l.i)} · learn this sign` : `Học từ “${l.tu}”`}>
 								{l.tu} <small>{phanTram(l.p)}</small>
 							</a>
 						{/each}
@@ -587,6 +608,18 @@
 		line-height: 1.15;
 		color: var(--xanh-dam);
 		letter-spacing: -0.01em;
+	}
+	.nghia-lon {
+		margin: 2px 0 0;
+		font-size: 1.05rem;
+		font-weight: 800;
+		color: var(--chu-phu);
+	}
+	.nghia {
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--chu-phu);
+		margin-left: 2px;
 	}
 	.do-chac {
 		margin: 2px 0 0;

@@ -5,6 +5,7 @@
 	vang, dau la mot vong tron — khong ve mat.
 -->
 <script lang="ts">
+	import { t } from '$lib/ngon-ngu.svelte';
 	import { onMount } from 'svelte';
 	import { ButVe } from '$lib/loi/ve';
 	import { tuTheTai, type KhungMau } from '$lib/loi/khung-mau';
@@ -59,7 +60,7 @@
 	});
 </script>
 
-<div class="khung-xuong" role="img" aria-label="Mô phỏng khung xương ký hiệu “{tu}”">
+<div class="khung-xuong" role="img" aria-label="{t('Mô phỏng khung xương ký hiệu', 'Skeleton animation of the sign')} “{tu}”">
 	<canvas bind:this={canvas} class:guong aria-hidden="true" data-testid="khung-xuong"></canvas>
 </div>
 

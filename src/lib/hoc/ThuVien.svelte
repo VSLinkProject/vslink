@@ -8,6 +8,7 @@
 	import { HOP_CAO_NHAT, HOP_THUOC, tienDo } from '$lib/kho/tien-do.svelte';
 	import { boDau, TEN_CHU_DE, TU_VUNG, xaoTron } from '$lib/loi/tu-vung';
 	import BongMeo from '$lib/meo/BongMeo.svelte';
+	import { t as tt, laEn, nghiaTu, tenChuDe } from '$lib/ngon-ngu.svelte';
 	import Search from '@lucide/svelte/icons/search';
 	import Star from '@lucide/svelte/icons/star';
 	import Clock from '@lucide/svelte/icons/clock';
@@ -17,14 +18,15 @@
 	let { giaLap = false }: { giaLap?: boolean } = $props();
 
 	type Loc = 'tat-ca' | 'can-on' | 'dang-hoc' | 'da-thuoc' | 'chua-hoc';
-	const LOC: { ma: Loc; ten: string }[] = [
-		{ ma: 'tat-ca', ten: 'Tất cả' },
-		{ ma: 'can-on', ten: 'Cần ôn' },
-		{ ma: 'dang-hoc', ten: 'Đang học' },
-		{ ma: 'da-thuoc', ten: 'Đã thuộc' },
-		{ ma: 'chua-hoc', ten: 'Chưa học' }
-	];
-	const CHI_MUC = TU_VUNG.tu.map((t) => boDau(t.tu));
+	const LOC: { ma: Loc; ten: string }[] = $derived([
+		{ ma: 'tat-ca', ten: tt('Tất cả', 'All') },
+		{ ma: 'can-on', ten: tt('Cần ôn', 'To review') },
+		{ ma: 'dang-hoc', ten: tt('Đang học', 'Learning') },
+		{ ma: 'da-thuoc', ten: tt('Đã thuộc', 'Learned') },
+		{ ma: 'chua-hoc', ten: tt('Chưa học', 'Not started') }
+	]);
+	// tim duoc ca ten tieng Viet (khong dau) lan nghia tieng Anh
+	const CHI_MUC = TU_VUNG.tu.map((t) => `${boDau(t.tu)} | ${nghiaTu(t.i).toLowerCase()}`);
 
 	let tim = $state('');
 	let chuDe = $state('tat-ca');
@@ -58,17 +60,17 @@
 <div class="khung-trang">
 	<header class="dau-trang">
 		<div class="gioi-thieu">
-			<p class="nhan-nho">Học tập</p>
-			<h1>Thư viện 400 từ</h1>
+			<p class="nhan-nho">{tt('Học tập', 'Learn')}</p>
+			<h1>{tt('Thư viện 400 từ', 'Library of 400 signs')}</h1>
 			<p class="phu-de">
-				Chọn một từ, xem video mẫu rồi ký lại trước camera. Mèo chấm từng lần và chỉ ra chỗ nên sửa.
+				{tt('Chọn một từ, xem video mẫu rồi ký lại trước camera. Mèo chấm từng lần và chỉ ra chỗ nên sửa.', 'Pick a word, watch the sample video, then sign it in front of the camera. Mèo grades every attempt and shows what to fix. Word names stay in Vietnamese, because these are Vietnamese Sign Language signs.')}
 			</p>
 			<div class="hanh-dong">
 				{#if dauOn !== undefined}
-					<a class="nut" href="{base}/hoc/?tu={dauOn}{hauTo}"><Clock size={18} /> Ôn {canOn.size} từ đến hạn</a>
+					<a class="nut" href="{base}/hoc/?tu={dauOn}{hauTo}"><Clock size={18} /> {tt(`Ôn ${canOn.size} từ đến hạn`, `Review ${canOn.size} due words`)}</a>
 				{/if}
 				<button class={dauOn !== undefined ? 'nut phu' : 'nut'} onclick={ngauNhien}>
-					<Shuffle size={18} /> Học một từ ngẫu nhiên
+					<Shuffle size={18} /> {tt('Học một từ ngẫu nhiên', 'Learn a random word')}
 				</button>
 			</div>
 		</div>
@@ -76,9 +78,9 @@
 			<BongMeo tamTrang={tienDo.soDaThuoc ? 'vui' : 'cho'} kichThuoc={78}>
 				<p>
 					{#if tienDo.soDaTap === 0}
-						Bạn chưa học từ nào. Bắt đầu với chủ đề <b>Gia đình</b> nhé!
+						{#if laEn()}You haven’t learned any words yet. Start with the <b>Family</b> topic!{:else}Bạn chưa học từ nào. Bắt đầu với chủ đề <b>Gia đình</b> nhé!{/if}
 					{:else}
-						Bạn đã thuộc <b>{tienDo.soDaThuoc}</b> từ, đang tập <b>{tienDo.soDaTap - tienDo.soDaThuoc}</b> từ.
+						{#if laEn()}You have learned <b>{tienDo.soDaThuoc}</b> words and are practicing <b>{tienDo.soDaTap - tienDo.soDaThuoc}</b>.{:else}Bạn đã thuộc <b>{tienDo.soDaThuoc}</b> từ, đang tập <b>{tienDo.soDaTap - tienDo.soDaThuoc}</b> từ.{/if}
 					{/if}
 				</p>
 			</BongMeo>
@@ -88,27 +90,27 @@
 	<div class="bo-loc the">
 		<label class="o-tim">
 			<Search size={18} />
-			<input type="search" placeholder="Tìm từ, gõ không dấu cũng được…" bind:value={tim} aria-label="Tìm từ" />
+			<input type="search" placeholder={tt('Tìm từ, gõ không dấu cũng được…', 'Search in Vietnamese or English…')} bind:value={tim} aria-label={tt('Tìm từ', 'Search words')} />
 			{#if tim}
-				<button class="xoa" onclick={() => (tim = '')} aria-label="Xoá ô tìm"><X size={16} /></button>
+				<button class="xoa" onclick={() => (tim = '')} aria-label={tt('Xoá ô tìm', 'Clear search')}><X size={16} /></button>
 			{/if}
 		</label>
-		<div class="hang-chip" role="group" aria-label="Lọc theo tiến độ">
+		<div class="hang-chip" role="group" aria-label={tt('Lọc theo tiến độ', 'Filter by progress')}>
 			{#each LOC as l (l.ma)}
 				<button class="chip" aria-pressed={loc === l.ma} onclick={() => (loc = l.ma)}>
 					{l.ten}{#if l.ma === 'can-on' && canOn.size}&nbsp;<span class="dem">{canOn.size}</span>{/if}
 				</button>
 			{/each}
 		</div>
-		<div class="hang-chip cuon" role="group" aria-label="Lọc theo chủ đề">
-			<button class="chip" aria-pressed={chuDe === 'tat-ca'} onclick={() => (chuDe = 'tat-ca')}>Mọi chủ đề</button>
+		<div class="hang-chip cuon" role="group" aria-label={tt('Lọc theo chủ đề', 'Filter by topic')}>
+			<button class="chip" aria-pressed={chuDe === 'tat-ca'} onclick={() => (chuDe = 'tat-ca')}>{tt('Mọi chủ đề', 'All topics')}</button>
 			{#each TU_VUNG.chu_de as c (c.ma)}
-				<button class="chip" aria-pressed={chuDe === c.ma} onclick={() => (chuDe = c.ma)}>{c.ten}</button>
+				<button class="chip" aria-pressed={chuDe === c.ma} onclick={() => (chuDe = c.ma)}>{tenChuDe(c.ma, c.ten)}</button>
 			{/each}
 		</div>
 	</div>
 
-	<p class="so-luong" aria-live="polite">{ds.length} từ</p>
+	<p class="so-luong" aria-live="polite">{ds.length} {tt('từ', 'words')}</p>
 
 	{#if ds.length}
 		<ul class="luoi-tu">
@@ -121,14 +123,14 @@
 						data-trang-thai={canOn.has(t.i) ? 'can-on' : b && b.hop >= HOP_THUOC ? 'da-thuoc' : b ? 'dang-hoc' : 'moi'}
 					>
 						<span class="ten">{t.tu}</span>
-						<span class="chu-de">{TEN_CHU_DE[t.chu_de]}</span>
+						<span class="chu-de">{laEn() ? nghiaTu(t.i) : TEN_CHU_DE[t.chu_de]}</span>
 						<span class="huy-hieu">
 							{#if canOn.has(t.i)}
-								<Clock size={13} /> Cần ôn
+								<Clock size={13} /> {tt('Cần ôn', 'Review')}
 							{:else if b && b.hop >= HOP_THUOC}
-								<Star size={13} /> Đã thuộc
+								<Star size={13} /> {tt('Đã thuộc', 'Learned')}
 							{:else if b}
-								<span class="cham-hop" aria-label="Hộp {b.hop}/{HOP_CAO_NHAT}">
+								<span class="cham-hop" aria-label="{tt('Hộp', 'Box')} {b.hop}/{HOP_CAO_NHAT}">
 									{#each { length: HOP_CAO_NHAT } as _, k (k)}<i class:day={k < b.hop}></i>{/each}
 								</span>
 							{/if}
@@ -139,7 +141,7 @@
 		</ul>
 	{:else}
 		<div class="rong the">
-			<BongMeo tamTrang="boi-roi" cau="Mèo tìm hoài không thấy từ nào như vậy. Thử bỏ bớt bộ lọc hoặc gõ từ khác nhé." />
+			<BongMeo tamTrang="boi-roi" cau={tt('Mèo tìm hoài không thấy từ nào như vậy. Thử bỏ bớt bộ lọc hoặc gõ từ khác nhé.', 'Mèo searched and found no such word. Try removing filters or typing another word.')} />
 		</div>
 	{/if}
 </div>

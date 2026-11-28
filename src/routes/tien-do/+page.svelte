@@ -15,9 +15,10 @@
 	import Target from '@lucide/svelte/icons/target';
 	import Clock from '@lucide/svelte/icons/clock';
 	import Trash from '@lucide/svelte/icons/trash';
+	import { t as tt, laEn, nghiaTu, tenChuDe } from '$lib/ngon-ngu.svelte';
 
 	const NGAY_MS = 86_400_000;
-	const THU = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+	const THU = $derived(laEn() ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']);
 
 	let bayGio = $state(Date.now());
 	onMount(() => {
@@ -62,24 +63,24 @@
 	);
 
 	const loiMeo = $derived.by(() => {
-		if (!tienDo.soDaTap) return 'Chưa có gì ở đây cả… Học từ đầu tiên với Mèo nhé! Mèo sẽ ghi lại và nhắc bạn ôn đúng lúc.';
-		if (canOn.length) return `Hôm nay có ${canOn.length} từ đến hạn ôn. Ôn đúng lúc là nhớ lâu nhất đó!`;
-		if (tienDo.chuoiNgay >= 3) return `Chuỗi ${tienDo.chuoiNgay} ngày liền! Mèo tự hào về bạn ghê.`;
-		return 'Không có từ nào đến hạn. Học thêm từ mới hoặc chơi đố vui nha!';
+		if (!tienDo.soDaTap) return tt('Chưa có gì ở đây cả… Học từ đầu tiên với Mèo nhé! Mèo sẽ ghi lại và nhắc bạn ôn đúng lúc.', 'Nothing here yet… Learn your first word with Mèo! Mèo will keep track and remind you to review on time.');
+		if (canOn.length) return tt(`Hôm nay có ${canOn.length} từ đến hạn ôn. Ôn đúng lúc là nhớ lâu nhất đó!`, `${canOn.length} words are due for review today. Reviewing on time helps you remember longest!`);
+		if (tienDo.chuoiNgay >= 3) return tt(`Chuỗi ${tienDo.chuoiNgay} ngày liền! Mèo tự hào về bạn ghê.`, `${tienDo.chuoiNgay} days in a row! Mèo is so proud of you.`);
+		return tt('Không có từ nào đến hạn. Học thêm từ mới hoặc chơi đố vui nha!', 'Nothing due right now. Learn a new word or play a quiz!');
 	});
 
 	function xoa() {
-		if (confirm('Xoá toàn bộ tiến độ học trên máy này? Không lấy lại được đâu nhé.')) tienDo.xoaHet();
+		if (confirm(tt('Xoá toàn bộ tiến độ học trên máy này? Không lấy lại được đâu nhé.', 'Delete all learning progress on this device? This cannot be undone.'))) tienDo.xoaHet();
 	}
 </script>
 
-<svelte:head><title>Tiến độ · VSLink</title></svelte:head>
+<svelte:head><title>{tt('Tiến độ', 'Progress')} · VSLink</title></svelte:head>
 
 <div class="khung-trang">
 	<header class="dau-trang">
 		<div>
-			<p class="nhan-nho">Tiến độ</p>
-			<h1>Hành trình của bạn</h1>
+			<p class="nhan-nho">{tt('Tiến độ', 'Progress')}</p>
+			<h1>{tt('Hành trình của bạn', 'Your journey')}</h1>
 		</div>
 		<div class="loi-meo">
 			<BongMeo tamTrang={canOn.length ? 'co-vu' : tienDo.soDaTap ? 'vui' : 'cho'} kichThuoc={82} cau={loiMeo} />
@@ -90,90 +91,90 @@
 		<div class="the o-so lua">
 			<Flame size={26} />
 			<b data-testid="chuoi-ngay">{tienDo.chuoiNgay}</b>
-			<span>ngày liên tiếp</span>
+			<span>{tt('ngày liên tiếp', 'day streak')}</span>
 		</div>
 		<div class="the o-so vang">
 			<Star size={26} />
 			<b>{tienDo.soDaThuoc}<small>/400</small></b>
-			<span>từ đã thuộc</span>
+			<span>{tt('từ đã thuộc', 'words learned')}</span>
 		</div>
 		<div class="the o-so xanh">
 			<BookOpen size={26} />
 			<b>{tienDo.soDaTap}</b>
-			<span>từ đã tập</span>
+			<span>{tt('từ đã tập', 'words practised')}</span>
 		</div>
 		<div class="the o-so la">
 			<Target size={26} />
 			<b>{tienDo.tongLuot ? phanTram(tienDo.tiLeDung) : '–'}</b>
-			<span>ký đúng · {tienDo.tongLuot} lượt</span>
+			<span>{tt('ký đúng', 'correct')} · {tienDo.tongLuot} {tt('lượt', 'tries')}</span>
 		</div>
 	</div>
 
 	<div class="luoi">
 		<section class="the">
-			<h2>Cần ôn hôm nay</h2>
+			<h2>{tt('Cần ôn hôm nay', 'Due for review today')}</h2>
 			{#if canOn.length}
 				<div class="chip-ds">
 					{#each canOn.slice(0, 40) as i (i)}
-						<a class="chip" href="{base}/hoc/?tu={i}"><Clock size={14} /> {TU_VUNG.tu[i].tu}</a>
+						<a class="chip" href="{base}/hoc/?tu={i}"><Clock size={14} /> <span lang="vi">{TU_VUNG.tu[i].tu}</span>{#if laEn()}<small>{nghiaTu(i)}</small>{/if}</a>
 					{/each}
-					{#if canOn.length > 40}<span class="chip">+{canOn.length - 40} từ</span>{/if}
+					{#if canOn.length > 40}<span class="chip">+{canOn.length - 40} {tt('từ', 'more')}</span>{/if}
 				</div>
-				<a class="nut on-ngay" href="{base}/hoc/?tu={canOn[0]}">Ôn ngay</a>
+				<a class="nut on-ngay" href="{base}/hoc/?tu={canOn[0]}">{tt('Ôn ngay', 'Review now')}</a>
 			{:else}
-				<p class="phu-de">Không có từ nào đến hạn. {#if sapToi}Có {sapToi} từ sẽ đến hạn trong 7 ngày tới.{/if}</p>
-				<a class="nut phu" href="{base}/hoc/">Học từ mới</a>
+				<p class="phu-de">{tt('Không có từ nào đến hạn.', 'Nothing due right now.')} {#if sapToi}{tt(`Có ${sapToi} từ sẽ đến hạn trong 7 ngày tới.`, `${sapToi} words will be due in the next 7 days.`)}{/if}</p>
+				<a class="nut phu" href="{base}/hoc/">{tt('Học từ mới', 'Learn new words')}</a>
 			{/if}
 		</section>
 
 		<section class="the">
-			<h2>4 tuần gần đây</h2>
-			<div class="lich" role="img" aria-label="Số lượt học mỗi ngày trong 4 tuần gần đây">
+			<h2>{tt('4 tuần gần đây', 'Last 4 weeks')}</h2>
+			<div class="lich" role="img" aria-label={tt('Số lượt học mỗi ngày trong 4 tuần gần đây', 'Practice tries per day over the last 4 weeks')}>
 				{#each THU as t (t)}<span class="thu">{t}</span>{/each}
 				{#each lich as o (o.khoa)}
 					<span
 						class="o-ngay muc-{mucLich(o.so)}"
 						class:tuong-lai={o.tuongLai}
 						class:hom-nay={o.homNay}
-						title="{o.khoa}: {o.so} lượt"
+						title={`${o.khoa}: ${o.so} ${tt('lượt', 'tries')}`}
 					>{o.ngay}</span>
 				{/each}
 			</div>
 			<p class="chu-thich">
-				<span class="o-ngay muc-0"></span> không học
-				<span class="o-ngay muc-1"></span> ít
-				<span class="o-ngay muc-3"></span> chăm chỉ
+				<span class="o-ngay muc-0"></span> {tt('không học', 'none')}
+				<span class="o-ngay muc-1"></span> {tt('ít', 'a little')}
+				<span class="o-ngay muc-3"></span> {tt('chăm chỉ', 'a lot')}
 			</p>
 		</section>
 
 		<section class="the">
-			<h2>Hộp ôn tập</h2>
+			<h2>{tt('Hộp ôn tập', 'Review boxes')}</h2>
 			<p class="phu-de">
-				Ký đúng thì từ lên hộp cao hơn và được hẹn ôn thưa dần; ký sai thì về hộp 1 để ôn lại ngày mai. Từ hộp {HOP_THUOC}
-				trở lên được coi là đã thuộc.
+				{tt(`Ký đúng thì từ lên hộp cao hơn và được hẹn ôn thưa dần; ký sai thì về hộp 1 để ôn lại ngày mai. Từ hộp ${HOP_THUOC} trở lên được coi là đã thuộc.`, `Sign a word correctly and it moves up a box, with reviews spaced further apart; get it wrong and it goes back to box 1 for tomorrow. Words in box ${HOP_THUOC} or higher count as learned.`)}
 			</p>
 			<div class="hop">
 				{#each hop.slice(1) as so, j (j)}
 					<div class="cot-hop">
 						<span class="so">{so}</span>
 						<span class="cot" style:height="{(so / hopMax) * 100}%" class:thuoc={j + 1 >= HOP_THUOC}></span>
-						<span class="ten">Hộp {j + 1}</span>
-						<small>{KHOANG_ON[j + 1]} ngày</small>
+						<span class="ten">{tt('Hộp', 'Box')} {j + 1}</span>
+						<small>{KHOANG_ON[j + 1]} {tt('ngày', KHOANG_ON[j + 1] === 1 ? 'day' : 'days')}</small>
 					</div>
 				{/each}
 			</div>
 			<p class="nguon">
-				Phương pháp hộp Leitner (S. Leitner, <i>So lernt man lernen</i>, 1972) dựa trên hiệu ứng ôn giãn cách
-				(Cepeda và cộng sự, <i>Psychological Bulletin</i>, 2006).
+				{#if laEn()}The Leitner box method (S. Leitner, <i>So lernt man lernen</i>, 1972) builds on the spacing effect
+				(Cepeda et al., <i>Psychological Bulletin</i>, 2006).{:else}Phương pháp hộp Leitner (S. Leitner, <i>So lernt man lernen</i>, 1972) dựa trên hiệu ứng ôn giãn cách
+				(Cepeda và cộng sự, <i>Psychological Bulletin</i>, 2006).{/if}
 			</p>
 		</section>
 
 		<section class="the">
-			<h2>Theo chủ đề</h2>
+			<h2>{tt('Theo chủ đề', 'By topic')}</h2>
 			<ul class="chu-de">
 				{#each chuDe as c (c.ma)}
 					<li>
-						<span class="ten">{c.ten}</span>
+						<span class="ten">{tenChuDe(c.ma, c.ten)}</span>
 						<span class="thanh" aria-hidden="true">
 							<i class="tap" style:width="{(c.tap / c.tong) * 100}%"></i>
 							<i class="thuoc" style:width="{(c.thuoc / c.tong) * 100}%"></i>
@@ -183,23 +184,27 @@
 				{/each}
 			</ul>
 			<p class="chu-thich">
-				<span class="mau thuoc"></span> đã thuộc <span class="mau tap"></span> đã tập
+				<span class="mau thuoc"></span> {tt('đã thuộc', 'learned')} <span class="mau tap"></span> {tt('đã tập', 'practised')}
 			</p>
 		</section>
 	</div>
 
 	<section class="rieng-tu">
 		<p>
-			Tiến độ chỉ lưu trên trình duyệt của máy này (không cần tài khoản, không gửi đi đâu). Xoá dữ liệu trình duyệt là
-			mất tiến độ.
+			{tt('Tiến độ chỉ lưu trên trình duyệt của máy này (không cần tài khoản, không gửi đi đâu). Xoá dữ liệu trình duyệt là mất tiến độ.', 'Progress is stored only in this browser (no account, nothing sent anywhere). Clearing browser data will erase it.')}
 		</p>
 		<button class="nut vien nho" onclick={xoa} disabled={!tienDo.soDaTap && !Object.keys(tienDo.ngay).length}>
-			<Trash size={16} /> Xoá tiến độ
+			<Trash size={16} /> {tt('Xoá tiến độ', 'Delete progress')}
 		</button>
 	</section>
 </div>
 
 <style>
+	.chip small {
+		margin-left: 4px;
+		font-weight: 700;
+		color: var(--chu-phu);
+	}
 	.dau-trang {
 		display: grid;
 		grid-template-columns: auto minmax(0, 520px);

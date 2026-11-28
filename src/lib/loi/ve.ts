@@ -7,12 +7,13 @@
 //   'an'     — khong ve gi.
 // Net ve duoc lam muot giua cac khung (chi luc hien thi) cho do giat.
 import type { DiemMP, KetQuaHolistic } from './diem';
+import { t } from '$lib/ngon-ngu.svelte';
 
 export type KieuVe = 'tay' | 'day-du' | 'an';
 export const KIEU_VE: { ma: KieuVe; ten: string }[] = [
-	{ ma: 'tay', ten: 'Tay' },
-	{ ma: 'day-du', ten: 'Đầy đủ' },
-	{ ma: 'an', ten: 'Ẩn' }
+	{ ma: 'tay', get ten() { return t('Tay', 'Hands'); } },
+	{ ma: 'day-du', get ten() { return t('Đầy đủ', 'Full'); } },
+	{ ma: 'an', get ten() { return t('Ẩn', 'Hide'); } }
 ];
 
 export const MAU_VE = { than: '#ffffff', tayTrai: '#ff7aa2', tayPhai: '#ffc53d' };

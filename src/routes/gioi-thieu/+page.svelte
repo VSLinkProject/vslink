@@ -16,6 +16,7 @@
 	import ScanSearch from '@lucide/svelte/icons/scan-search';
 	import ListOrdered from '@lucide/svelte/icons/list-ordered';
 	import MessagesSquare from '@lucide/svelte/icons/messages-square';
+	import { t as tt, laEn } from '$lib/ngon-ngu.svelte';
 
 	const TRUONG = 'Trường Phổ thông Năng khiếu, ĐHQG-HCM';
 	const NHOM = [
@@ -35,11 +36,182 @@
 		{ icon: ListOrdered, ten: 'Nhận dạng từ', mo_ta: 'Mô hình SPOTER chọn 5 từ giống nhất trong 400 từ.' },
 		{ icon: MessagesSquare, ten: 'Ghép câu', mo_ta: 'Sắp xếp các từ thành câu tiếng Việt.' }
 	];
+	const TRUONG_EN = 'High School for the Gifted, VNU-HCM';
+	const BUOC_EN = [
+		{ icon: Camera, ten: 'Camera', mo_ta: 'Images stay on your device.' },
+		{ icon: ScanSearch, ten: 'Pose detection', mo_ta: 'MediaPipe finds 75 points on the body and both hands.' },
+		{ icon: ListOrdered, ten: 'Sign recognition', mo_ta: 'A SPOTER model picks the 5 closest of 400 words.' },
+		{ icon: MessagesSquare, ten: 'Sentence building', mo_ta: 'Words are arranged into a Vietnamese sentence.' }
+	];
 </script>
 
-<svelte:head><title>Về dự án · VSLink</title></svelte:head>
+<svelte:head><title>{tt('Về dự án', 'About')} · VSLink</title></svelte:head>
 
 <div class="khung-trang trang">
+	{#if laEn()}
+	<header class="dau">
+		<div>
+			<p class="nhan-nho">About</p>
+			<h1>What is VSLink?</h1>
+			<p class="mo-ta">
+				VSLink helps people learn and translate Vietnamese Sign Language (VSL) right in the browser, with nothing but a
+				camera. It is built by students of the High School for the Gifted, Vietnam National University Ho Chi Minh City,
+				to narrow the communication gap between Deaf and hearing people.
+			</p>
+			<p class="phu-de">
+				The interface is bilingual, but every sign stays in Vietnamese: VSLink teaches Vietnamese Sign Language, so word
+				names are shown in Vietnamese with an English gloss.
+			</p>
+		</div>
+		<Meo tamTrang="vui" kichThuoc={130} />
+	</header>
+
+	<section class="the" aria-labelledby="nhom">
+		<h2 id="nhom"><Users size={22} /> Team</h2>
+		<ul class="ds-nguoi">
+			{#each NHOM as n (n.ten)}
+				<li>
+					<span class="anh" aria-hidden="true">{viTat(n.ten)}</span>
+					<span class="thong-tin"><b>{n.ten}</b><small>Mathematics class, 2025–2028</small><small>{TRUONG_EN}</small></span>
+				</li>
+			{/each}
+		</ul>
+		<h3>Acknowledgements</h3>
+		<p class="phu-de">We sincerely thank the two students who supported our research:</p>
+		<ul class="ds-nguoi nho">
+			{#each HO_TRO as n (n.ten)}
+				<li>
+					<span class="anh" aria-hidden="true">{viTat(n.ten)}</span>
+					<span class="thong-tin"><b>{n.ten}</b><small>Mathematics class, 2024–2027</small><small>{TRUONG_EN}</small></span>
+				</li>
+			{/each}
+		</ul>
+	</section>
+
+	<section class="the" aria-labelledby="so-lieu">
+		<h2 id="so-lieu"><ChartBar size={22} /> Accuracy</h2>
+		<div class="so-lieu">
+			<div><b>400</b><span>common words across 19 topics</span></div>
+			<div><b>89.5%</b><span>of signs recognised correctly on the first guess</span></div>
+			<div><b>97.8%</b><span>of signs where the right word is among the 5 guesses</span></div>
+		</div>
+		<p class="phu-de">
+			These figures were measured on 9,751 test videos from the VSL400 dataset, signed by 10 people the model never saw
+			during training. At home, lighting and camera angles usually differ from the recording studio, so accuracy may be
+			lower; that is why Mèo always shows 5 possibilities instead of just one.
+		</p>
+		<p class="phu-de">
+			Sentence building is experimental. On a set of 101 test sentences, combining Gemini with VSL grammar rules scored
+			83.8 chrF++ (out of 100), higher than using the rules alone (78.3).
+		</p>
+	</section>
+
+	<section class="the" aria-labelledby="cach">
+		<h2 id="cach"><Workflow size={22} /> How does VSLink work?</h2>
+		<ol class="buoc">
+			{#each BUOC_EN as b, i (b.ten)}
+				<li>
+					<span class="so">{i + 1}</span>
+					<b.icon size={22} />
+					<b>{b.ten}</b>
+					<span>{b.mo_ta}</span>
+				</li>
+			{/each}
+		</ol>
+		<p>
+			A segmenter detects when you raise and lower your hands, so no button is needed. Each sign is resampled to 60
+			frames and fed to a <b>SPOTER</b> model (Boháček and Hrúz, 2022) trained on the <b>VSL400</b> dataset.
+		</p>
+		<p>
+			In Sentence mode, each word keeps its top 3 candidates with confidence scores. The large language model <b>Gemini</b>
+			picks the candidate that makes the most sense and reorders the words into Vietnamese grammar, guided by VSL grammar
+			rules (subject–object–verb order, negation after the verb, and so on).
+		</p>
+	</section>
+
+	<section class="the" aria-labelledby="minh-bach">
+		<h2 id="minh-bach"><ShieldCheck size={22} /> Transparency and privacy</h2>
+		<ul class="gach">
+			<li>
+				<b>Camera images:</b> all recognition runs inside your browser, so your images and videos never leave your device.
+			</li>
+			<li>
+				<b>Recognition results:</b> whether a sign is correct is decided entirely by the recognition model; Gemini only
+				rephrases Mèo’s feedback in friendly words and joins recognised words into sentences.
+			</li>
+			<li>
+				<b>Data sent:</b> when Mèo gives feedback or builds a sentence, the site sends only word names and confidence scores
+				to the team’s server to ask Gemini, never images or body coordinates. (In English mode, Mèo’s feedback is
+				pre-written and does not use Gemini.)
+			</li>
+			<li>
+				<b>Feedback:</b> each message contains only what you write and Mèo’s latest result (if you keep it attached);
+				contact details are optional.
+			</li>
+			<li>
+				<b>Learning progress:</b> stored in your own browser, so no account is needed; changing devices or clearing browser
+				data will erase it.
+			</li>
+		</ul>
+	</section>
+
+	<section class="the" aria-labelledby="gioi-han">
+		<h2 id="gioi-han"><TriangleAlert size={22} /> Current limitations</h2>
+		<ul class="gach">
+			<li>
+				<b>Vocabulary:</b> VSLink recognises 400 single words so far; it does not yet include pronouns such as “I” and
+				“you” or question words.
+			</li>
+			<li>
+				<b>Signing sentences:</b> lower your hands between words, as VSLink cannot yet translate continuous signing.
+			</li>
+			<li>
+				<b>Facial expressions:</b> in sign languages, the face carries grammar (questions, negation), but VSLink does not
+				read facial expressions yet.
+			</li>
+			<li>
+				<b>Performance:</b> on slower computers the site may lag; in that case use “Video” mode on the Translate page to
+				upload a clip instead of using the live camera.
+			</li>
+		</ul>
+	</section>
+
+	<section class="the" aria-labelledby="nguon">
+		<h2 id="nguon"><BookOpen size={22} /> Sources and references</h2>
+		<ul class="gach nho-chu">
+			<li>VSL400 dataset (400 words of Vietnamese Sign Language).</li>
+			<li>
+				Reference videos: <a href="https://qipedc.moet.gov.vn" target="_blank" rel="noopener">Sign Language Dictionary</a>,
+				QIPEDC project, Vietnam Ministry of Education and Training.
+			</li>
+			<li>
+				M. Boháček, M. Hrúz. Sign Pose-based Transformer for Word-level Sign Language Recognition (SPOTER). WACV Workshops,
+				2022.
+			</li>
+			<li>I. Grishchenko, V. Bazarevsky. MediaPipe Holistic. Google AI Blog, 2020.</li>
+			<li>
+				Nguyễn Thị Bích Điệp. Structure-based and statistical approaches to automatic translation of Vietnamese Sign
+				Language. PhD thesis (in Vietnamese), Graduate University of Science and Technology, 2023.
+			</li>
+			<li>
+				O. M. Sincan, R. Bowden. Using an LLM to Turn Sign Spottings into Spoken Language Sentences. SLTAT @ ACM IVA,
+				2025.
+			</li>
+			<li>
+				Open source on <a href="https://github.com/VSLinkProject/vslink" target="_blank" rel="noopener">GitHub</a>
+				(GPL-3.0 licence).
+			</li>
+		</ul>
+	</section>
+
+	<a class="the gop-y" href="{base}/gop-y/">
+		<MessageCircleHeart size={28} />
+		<span>
+			<b>Send feedback</b>
+			<small>Wrong guess, a bug, or a new idea? Every message helps make VSLink better.</small>
+		</span>
+	</a>
+	{:else}
 	<header class="dau">
 		<div>
 			<p class="nhan-nho">Về dự án</p>
@@ -201,6 +373,7 @@
 			<small>Mèo đoán sai, gặp lỗi hay có ý tưởng mới? Mỗi góp ý đều giúp VSLink tốt hơn.</small>
 		</span>
 	</a>
+	{/if}
 </div>
 
 <style>

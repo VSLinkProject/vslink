@@ -1,9 +1,10 @@
 <!--
-	Meo + bong noi. Noi dung: `cau` (chu) hoac children (tu soan). dangNghi = ba cham nhay.
+	Mèo + bong noi. Noi dung: `cau` (chu) hoac children (tu soan). dangNghi = ba cham nhay.
 	nguon: 'ai' | 'mau' -> chi ghi vao data-nguon (kiem thu, nghien cuu); KHONG hien cho nguoi dung:
 	nguoi dung can loi nhan xet, khong can biet do AI hay loi soan san.
 -->
 <script lang="ts">
+	import { t } from '$lib/ngon-ngu.svelte';
 	import type { Snippet } from 'svelte';
 	import Meo from './Meo.svelte';
 	import type { TamTrang } from './loi-meo';
@@ -29,7 +30,7 @@
 	<div class="meo-o"><Meo {tamTrang} {kichThuoc} /></div>
 	<div class="bong" aria-live="polite">
 		{#if dangNghi}
-			<span class="dang-nghi" role="status" aria-label="Mèo đang nghĩ"><i></i><i></i><i></i></span>
+			<span class="dang-nghi" role="status" aria-label={t('Mèo đang nghĩ', 'Mèo is thinking')}><i></i><i></i><i></i></span>
 		{:else if children}
 			{@render children()}
 		{:else}

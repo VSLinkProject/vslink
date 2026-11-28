@@ -1,6 +1,6 @@
 <!--
 	Tap mot tu: video mau + camera. Moi lan ky: mo hinh chay batch che bot (7 bien the)
-	-> danhGia (dung / gan dung / chua dung + bo phan + giai doan) -> Meo dien giai.
+	-> danhGia (dung / gan dung / chua dung + bo phan + giai doan) -> Mèo dien giai.
 	Ket luan dung / sai LUON do mo hinh quyet dinh; LLM chi dien dat lai.
 -->
 <script lang="ts">
@@ -24,6 +24,7 @@
 	import { HOP_CAO_NHAT, HOP_THUOC, KHOANG_ON, tienDo } from '$lib/kho/tien-do.svelte';
 	import { hoiMeo, type LoiMeo } from '$lib/meo/hoi-meo';
 	import { tamTrangTuMucDo, type TamTrang } from '$lib/meo/loi-meo';
+	import { t, laEn, nghiaTu, tenChuDe } from '$lib/ngon-ngu.svelte';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -58,7 +59,7 @@
 			probs = await chayMoHinh(taoBatchCheBot(noiSuy(khung)));
 		} catch (e) {
 			console.error(e);
-			loiCham = 'Mèo chưa sẵn sàng nhận dạng, có thể do mạng yếu khi tải lần đầu. Tải lại trang rồi thử nhé.';
+			loiCham = t('Mèo chưa sẵn sàng nhận dạng, có thể do mạng yếu khi tải lần đầu. Tải lại trang rồi thử nhé.', 'Mèo isn’t ready to recognize signs yet, maybe the network was slow on first load. Reload the page and try again.');
 			return;
 		}
 		if (id !== dem || muc.i !== tu.i) return; // da doi tu trong luc cham
@@ -137,50 +138,51 @@
 </script>
 
 <div class="khung-trang">
-	<nav class="dieu-huong-tu" aria-label="Chuyển từ">
-		<a class="nut vien nho" href="{base}/hoc/{giaLap ? '?gia-lap=1' : ''}"><ArrowLeft size={16} /> Thư viện</a>
+	<nav class="dieu-huong-tu" aria-label={t('Chuyển từ', 'Switch word')}>
+		<a class="nut vien nho" href="{base}/hoc/{giaLap ? '?gia-lap=1' : ''}"><ArrowLeft size={16} /> {t('Thư viện', 'Library')}</a>
 		<div class="truoc-sau">
-			<a class="nut-tron" href="{base}/hoc/?tu={tuTruoc.i}{hauTo}" aria-label="Từ trước: {tuTruoc.tu}" title={tuTruoc.tu}>
+			<a class="nut-tron" href="{base}/hoc/?tu={tuTruoc.i}{hauTo}" aria-label="{t('Từ trước', 'Previous')}: {tuTruoc.tu}" title={tuTruoc.tu}>
 				<ChevronLeft size={20} />
 			</a>
-			<span>{viTri + 1}/{cungChuDe.length} · {TEN_CHU_DE[tu.chu_de]}</span>
-			<a class="nut-tron" href="{base}/hoc/?tu={tuSau.i}{hauTo}" aria-label="Từ sau: {tuSau.tu}" title={tuSau.tu}>
+			<span>{viTri + 1}/{cungChuDe.length} · {tenChuDe(tu.chu_de, TEN_CHU_DE[tu.chu_de])}</span>
+			<a class="nut-tron" href="{base}/hoc/?tu={tuSau.i}{hauTo}" aria-label="{t('Từ sau', 'Next')}: {tuSau.tu}" title={tuSau.tu}>
 				<ChevronRight size={20} />
 			</a>
 		</div>
 	</nav>
 
 	<header class="tieu-de">
-		<p class="nhan-nho">Tập ký</p>
+		<p class="nhan-nho">{t('Tập ký', 'Practice')}</p>
 		<h1 data-testid="tu-dang-tap">{tu.tu}</h1>
-		<div class="hop" aria-label="Tiến độ từ này: hộp {banGhi?.hop ?? 0}/{HOP_CAO_NHAT}">
+		{#if laEn()}<p class="nghia-en" lang="en">“{nghiaTu(tu.i)}” in Vietnamese Sign Language</p>{/if}
+		<div class="hop" aria-label="{t('Tiến độ từ này: hộp', 'Progress for this word: box')} {banGhi?.hop ?? 0}/{HOP_CAO_NHAT}">
 			{#each { length: HOP_CAO_NHAT } as _, k (k)}<i class:day={k < (banGhi?.hop ?? 0)}></i>{/each}
 			<span>
-				{#if !banGhi}Từ mới
-				{:else if banGhi.hop >= HOP_THUOC}Đã thuộc · {banGhi.dung}/{banGhi.luot} lần đúng
-				{:else}Đang học · {banGhi.dung}/{banGhi.luot} lần đúng{/if}
+				{#if !banGhi}{t('Từ mới', 'New word')}
+				{:else if banGhi.hop >= HOP_THUOC}{t('Đã thuộc', 'Learned')} · {banGhi.dung}/{banGhi.luot} {t('lần đúng', 'correct')}
+				{:else}{t('Đang học', 'Learning')} · {banGhi.dung}/{banGhi.luot} {t('lần đúng', 'correct')}{/if}
 			</span>
 		</div>
 	</header>
 
 	<div class="luoi">
-		<section class="the o-mau" aria-label="Video mẫu">
-			<h2 class="tieu-de-nho">1 · Xem mẫu</h2>
+		<section class="the o-mau" aria-label={t('Video mẫu', 'Sample video')}>
+			<h2 class="tieu-de-nho">1 · {t('Xem mẫu', 'Watch the sample')}</h2>
 			<VideoMau ds={video.ds} tu={tu.tu} i={tu.i} canhBao={video.canhBao} />
 		</section>
 
-		<section class="the o-cam" aria-label="Camera của bạn">
-			<h2 class="tieu-de-nho">2 · Ký lại trước camera</h2>
+		<section class="the o-cam" aria-label={t('Camera của bạn', 'Your camera')}>
+			<h2 class="tieu-de-nho">2 · {t('Ký lại trước camera', 'Sign it in front of the camera')}</h2>
 			{#if giaLap}
-				<p class="gia-lap">Chế độ giả lập: “người que” tự ký một động tác cố định để thử luồng chấm, không dùng camera.</p>
+				<p class="gia-lap">{t('Chế độ giả lập: “người que” tự ký một động tác cố định để thử luồng chấm, không dùng camera.', 'Simulation mode: a stick figure performs a fixed movement to test the grading flow, without a camera.')}</p>
 			{/if}
-			<KhungCamera {phien} {giaLap} goiY="Giơ tay lên và ký “{tu.tu}” nhé!">
+			<KhungCamera {phien} {giaLap} goiY={t(`Giơ tay lên và ký “${tu.tu}” nhé!`, `Raise your hands and sign “${tu.tu}”!`)}>
 				{#if ketQua && phien.pha !== 'dang-ky'}
 					{#key ketQua.id}
 						<div class="phu-de-cam" data-muc={ketQua.duKien.mucDo} in:fly={{ y: 16, duration: 250 }}>
-							{#if ketQua.duKien.mucDo === 'dung'}Đúng rồi!
-							{:else if ketQua.duKien.mucDo === 'gan-dung'}Gần đúng · Mèo phân vân với “{ketQua.duKien.tuDoan}”
-							{:else}Chưa đúng · Mèo thấy giống “{ketQua.duKien.tuDoan}”{/if}
+							{#if ketQua.duKien.mucDo === 'dung'}{t('Đúng rồi!', 'Correct!')}
+							{:else if ketQua.duKien.mucDo === 'gan-dung'}{t('Gần đúng · Mèo phân vân với', 'Almost · Mèo is torn with')} “{ketQua.duKien.tuDoan}”
+							{:else}{t('Chưa đúng · Mèo thấy giống', 'Not yet · Mèo sees')} “{ketQua.duKien.tuDoan}”{/if}
 						</div>
 					{/key}
 				{/if}
@@ -188,17 +190,17 @@
 		</section>
 
 		<section class="the o-kq" aria-live="polite" data-testid="ket-qua-hoc">
-			<h2 class="tieu-de-nho">3 · Mèo nhận xét</h2>
+			<h2 class="tieu-de-nho">3 · {t('Mèo nhận xét', 'Mèo’s feedback')}</h2>
 			{#if loiCham}
 				<BongMeo tamTrang="boi-roi" cau={loiCham} />
 			{:else if ketQua && d}
 				<div class="ket-luan" data-muc={d.mucDo} data-testid="ket-luan">
 					{#if d.mucDo === 'dung'}
-						<Star size={22} /> Đúng rồi! <small>Mèo chắc {phanTram(d.xacSuat)}</small>
+						<Star size={22} /> {t('Đúng rồi!', 'Correct!')} <small>{t('Mèo chắc', 'Mèo is')} {phanTram(d.xacSuat)}{laEn() ? ' sure' : ''}</small>
 					{:else if d.mucDo === 'gan-dung'}
-						<Sparkles size={22} /> Gần đúng <small>“{d.tuMucTieu}” nằm trong 5 từ Mèo nghĩ tới</small>
+						<Sparkles size={22} /> {t('Gần đúng', 'Almost')} <small>“{d.tuMucTieu}” {t('nằm trong 5 từ Mèo nghĩ tới', 'is in Mèo’s top 5 guesses')}</small>
 					{:else}
-						<Target size={22} /> Chưa đúng <small>Mèo thấy giống “{d.tuDoan}” hơn</small>
+						<Target size={22} /> {t('Chưa đúng', 'Not yet')} <small>{t('Mèo thấy giống', 'Mèo sees')} “{d.tuDoan}”{t(' hơn', ' instead')}</small>
 					{/if}
 				</div>
 				<BongMeo {tamTrang} dangNghi={!ketQua.loiMeo} cau={ketQua.loiMeo?.cau ?? ''} nguon={ketQua.loiMeo?.nguon ?? null} />
@@ -207,28 +209,28 @@
 				{#if banGhi}
 					<p class="hen-on">
 						{#if d.mucDo === 'dung'}
-							Mèo hẹn bạn ôn lại từ này sau <b>{KHOANG_ON[banGhi.hop]} ngày</b>.
+							{#if laEn()}Mèo will remind you to review this word in <b>{KHOANG_ON[banGhi.hop]} days</b>.{:else}Mèo hẹn bạn ôn lại từ này sau <b>{KHOANG_ON[banGhi.hop]} ngày</b>.{/if}
 						{:else}
-							Mèo sẽ nhắc bạn ôn lại từ này <b>ngày mai</b>. Ký đúng một lần là lên hộp mới!
+							{#if laEn()}Mèo will remind you to review this word <b>tomorrow</b>. Sign it correctly once to move up a box!{:else}Mèo sẽ nhắc bạn ôn lại từ này <b>ngày mai</b>. Ký đúng một lần là lên hộp mới!{/if}
 						{/if}
 					</p>
 				{/if}
 				<div class="nut-ds">
-					<button class="nut phu" onclick={thuLai}><RotateCcw size={18} /> Thử lại</button>
+					<button class="nut phu" onclick={thuLai}><RotateCcw size={18} /> {t('Thử lại', 'Try again')}</button>
 					<button class="nut" onclick={() => goto(`${base}/hoc/?tu=${tuKeTiep()}${hauTo}`)}>
-						Từ tiếp theo <SkipForward size={18} />
+						{t('Từ tiếp theo', 'Next word')} <SkipForward size={18} />
 					</button>
 				</div>
 
 				<details class="chi-tiet" open>
-					<summary>Mèo nhìn thấy gì?</summary>
+					<summary>{t('Mèo nhìn thấy gì?', 'What did Mèo see?')}</summary>
 					<div class="hai-cot">
 						<div>
-							<h3>5 từ Mèo nghĩ tới</h3>
+							<h3>{t('5 từ Mèo nghĩ tới', 'Mèo’s top 5 guesses')}</h3>
 							<Top5 ds={ketQua.top} mucTieu={{ i: tu.i, tu: tu.tu, hang: d.xepHang, p: d.xacSuat }} />
 						</div>
 						<div>
-							<h3>Phần nào khác mẫu?</h3>
+							<h3>{t('Phần nào khác mẫu?', 'Which part differs from the sample?')}</h3>
 							<BoPhan duKien={d} />
 						</div>
 					</div>
@@ -237,34 +239,48 @@
 				<BongMeo {tamTrang}>
 					<p>
 						{#if thongBao}{thongBao}
-						{:else if phien.pha === 'dang-ky'}Mèo đang nhìn… ký xong thì hạ tay xuống nhé!
-						{:else if phien.pha === 'dang-cham'}Để Mèo xem nào…
+						{:else if phien.pha === 'dang-ky'}{t('Mèo đang nhìn… ký xong thì hạ tay xuống nhé!', 'Mèo is watching… lower your hands when you finish!')}
+						{:else if phien.pha === 'dang-cham'}{t('Để Mèo xem nào…', 'Let Mèo take a look…')}
+						{:else if laEn()}Watch the sample a few times, then turn on the camera and sign “<b>{tu.tu}</b>” for Mèo to grade!
 						{:else}Xem video mẫu vài lần, rồi bật camera và ký “<b>{tu.tu}</b>” cho Mèo chấm nha!{/if}
 					</p>
 				</BongMeo>
 				<ul class="meo-nho">
-					<li>Để camera thấy từ đầu đến bụng, cả hai khuỷu tay.</li>
-					<li>Bật <b>Soi gương</b> ở video mẫu để bắt chước dễ hơn.</li>
-					<li>Bắt đầu và kết thúc với hai tay hạ xuống.</li>
+					<li>{t('Để camera thấy từ đầu đến bụng, cả hai khuỷu tay.', 'Let the camera see you from head to waist, including both elbows.')}</li>
+					<li>{#if laEn()}Turn on <b>Mirror</b> on the sample video to copy it more easily.{:else}Bật <b>Soi gương</b> ở video mẫu để bắt chước dễ hơn.{/if}</li>
+					<li>{t('Bắt đầu và kết thúc với hai tay hạ xuống.', 'Start and end with both hands down.')}</li>
 				</ul>
 			{/if}
 
 			<details class="cach-cham">
-				<summary><CircleQuestionMark size={16} /> Mèo chấm thế nào?</summary>
+				<summary><CircleQuestionMark size={16} /> {t('Mèo chấm thế nào?', 'How does Mèo grade?')}</summary>
 				<ul>
 					<li>
-						<b>Đúng:</b> Mèo nhận ra “{tu.tu}” ngay lần đầu. <b>Gần đúng:</b> “{tu.tu}” nằm trong 5 từ Mèo nghĩ tới.
-						<b>Chưa đúng:</b> Mèo chưa nhận ra.
+						{#if laEn()}
+							<b>Correct:</b> Mèo's first guess is “{tu.tu}”. <b>Almost:</b> “{tu.tu}” is in Mèo's top 5 guesses.
+							<b>Not yet:</b> Mèo doesn't recognize it yet.
+						{:else}
+							<b>Đúng:</b> Mèo nhận ra “{tu.tu}” ngay lần đầu. <b>Gần đúng:</b> “{tu.tu}” nằm trong 5 từ Mèo nghĩ tới.
+							<b>Chưa đúng:</b> Mèo chưa nhận ra.
+						{/if}
 					</li>
 					<li>
-						<b>Bàn tay hay đoạn nào khác mẫu:</b> Mèo thử che lần lượt bàn tay trái, bàn tay phải, cánh tay, và từng đoạn
-						đầu, giữa, cuối của động tác. Che phần nào mà Mèo lại nhận ra “{tu.tu}” rõ hơn thì phần đó đang khác mẫu.
+						{#if laEn()}
+							<b>Which hand or segment differs:</b> Mèo hides the left hand, the right hand, the arm, and the beginning,
+							middle and end of the movement one at a time. If hiding a part makes Mèo recognize “{tu.tu}” more clearly, that
+							part differs from the sample.
+						{:else}
+							<b>Bàn tay hay đoạn nào khác mẫu:</b> Mèo thử che lần lượt bàn tay trái, bàn tay phải, cánh tay, và từng đoạn
+							đầu, giữa, cuối của động tác. Che phần nào mà Mèo lại nhận ra “{tu.tu}” rõ hơn thì phần đó đang khác mẫu.
+						{/if}
 					</li>
 					<li>
-						Với video quay chuẩn, Mèo đoán đúng khoảng 9 trên 10 lần. Ở nhà, ánh sáng và góc máy khác nên Mèo có thể nhầm
-						nhiều hơn.
+						{t(
+							'Với video quay chuẩn, Mèo đoán đúng khoảng 9 trên 10 lần. Ở nhà, ánh sáng và góc máy khác nên Mèo có thể nhầm nhiều hơn.',
+							'On studio-recorded videos, Mèo is right about 9 times out of 10. At home, lighting and camera angles differ, so Mèo can make more mistakes.'
+						)}
 					</li>
-					<li><a href="{base}/gioi-thieu/">Tìm hiểu thêm về cách VSLink hoạt động</a></li>
+					<li><a href="{base}/gioi-thieu/">{t('Tìm hiểu thêm về cách VSLink hoạt động', 'Learn more about how VSLink works')}</a></li>
 				</ul>
 			</details>
 		</section>
@@ -304,6 +320,11 @@
 	}
 	.tieu-de {
 		margin-bottom: 16px;
+	}
+		.nghia-en {
+		margin: -4px 0 6px;
+		color: var(--chu-phu);
+		font-weight: 700;
 	}
 	.tieu-de h1 {
 		margin-bottom: 6px;

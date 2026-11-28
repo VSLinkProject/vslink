@@ -10,6 +10,7 @@
 	import { TU_VUNG } from '$lib/loi/tu-vung';
 	import ThuVien from '$lib/hoc/ThuVien.svelte';
 	import LuyenTap from '$lib/hoc/LuyenTap.svelte';
+	import { t } from '$lib/ngon-ngu.svelte';
 
 	let daSan = $state(false);
 	onMount(() => {
@@ -28,7 +29,7 @@
 </script>
 
 <svelte:head>
-	<title>{tuChon ? `Tập ký “${tuChon.tu}”` : 'Học 400 từ'} · VSLink</title>
+	<title>{tuChon ? `${t('Tập ký', 'Practice')} “${tuChon.tu}”` : t('Học 400 từ', 'Learn 400 signs')} · VSLink</title>
 </svelte:head>
 
 {#if tuChon}

@@ -6,6 +6,7 @@
 	import { base } from '$app/paths';
 	import type { DuDoan } from '$lib/loi/danh-gia';
 	import { phanTram } from '$lib/loi/dinh-dang';
+	import { t, laEn, nghiaTu } from '$lib/ngon-ngu.svelte';
 
 	type MucTieu = { i: number; tu: string; hang: number; p: number };
 	let {
@@ -28,9 +29,9 @@
 		<li class:dau={k === 0} class:muc-tieu={mucTieu?.i === d.i}>
 			<span class="hang">{k + 1}</span>
 			{#if lienKet}
-				<a class="tu" href="{base}/hoc/?tu={d.i}" title="Học từ “{d.tu}”">{d.tu}</a>
+				<a class="tu" href="{base}/hoc/?tu={d.i}" title="{t('Học từ', 'Learn')} “{d.tu}”">{d.tu}{#if laEn()}<small>{nghiaTu(d.i)}</small>{/if}</a>
 			{:else}
-				<span class="tu">{d.tu}</span>
+				<span class="tu">{d.tu}{#if laEn()}<small>{nghiaTu(d.i)}</small>{/if}</span>
 			{/if}
 			<span class="thanh" aria-hidden="true"><i style:width={rong(d.p)}></i></span>
 			<span class="so">{phanTram(d.p)}</span>
@@ -39,7 +40,7 @@
 	{#if ngoaiTop && mucTieu}
 		<li class="muc-tieu ngoai">
 			<span class="hang">{mucTieu.hang}</span>
-			<span class="tu">{mucTieu.tu}</span>
+			<span class="tu">{mucTieu.tu}{#if laEn()}<small>{nghiaTu(mucTieu.i)}</small>{/if}</span>
 			<span class="thanh" aria-hidden="true"><i style:width={rong(mucTieu.p)}></i></span>
 			<span class="so">{phanTram(mucTieu.p)}</span>
 		</li>
@@ -132,5 +133,12 @@
 		font-variant-numeric: tabular-nums;
 		color: var(--chu-phu);
 		font-size: 0.92rem;
+	}
+	.tu small {
+		display: block;
+		font-weight: 600;
+		font-size: 0.72em;
+		color: var(--chu-phu);
+		line-height: 1.1;
 	}
 </style>

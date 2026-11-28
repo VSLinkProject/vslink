@@ -4,18 +4,19 @@
 -->
 <script lang="ts">
 	import type { TamTrang } from './loi-meo';
+	import { t } from '$lib/ngon-ngu.svelte';
 
 	let { tamTrang = 'cho', kichThuoc = 120 }: { tamTrang?: TamTrang; kichThuoc?: number } = $props();
 
-	const MO_TA: Record<TamTrang, string> = {
-		cho: 'đang chờ',
-		nghe: 'đang chăm chú nhìn',
-		'suy-nghi': 'đang suy nghĩ',
-		vui: 'đang rất vui',
-		'co-vu': 'đang cổ vũ bạn',
-		'boi-roi': 'đang nghiêng đầu bối rối',
-		ngu: 'đang ngủ'
-	};
+	const MO_TA: Record<TamTrang, string> = $derived({
+		cho: t('đang chờ', 'waiting'),
+		nghe: t('đang chăm chú nhìn', 'watching closely'),
+		'suy-nghi': t('đang suy nghĩ', 'thinking'),
+		vui: t('đang rất vui', 'very happy'),
+		'co-vu': t('đang cổ vũ bạn', 'cheering you on'),
+		'boi-roi': t('đang nghiêng đầu bối rối', 'tilting its head, puzzled'),
+		ngu: t('đang ngủ', 'sleeping')
+	});
 	const matVui = $derived(tamTrang === 'vui');
 	const matNham = $derived(tamTrang === 'ngu');
 	const nhayMat = $derived(tamTrang === 'co-vu');
@@ -28,7 +29,7 @@
 	height={kichThuoc}
 	viewBox="0 0 200 200"
 	role="img"
-	aria-label="Mèo — chú chó trợ giảng, {MO_TA[tamTrang]}"
+	aria-label="{t('Mèo — chú chó trợ giảng', 'Mèo — the teaching-assistant dog')}, {MO_TA[tamTrang]}"
 >
 	<ellipse cx="100" cy="191" rx="54" ry="6" class="bong" />
 

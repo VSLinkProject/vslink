@@ -4,22 +4,23 @@
 -->
 <script lang="ts">
 	import { GIAI_DOAN, PHAN, type DanhGiaPhan, type DuKien, type GiaiDoan, type Phan } from '$lib/loi/danh-gia';
+	import { t } from '$lib/ngon-ngu.svelte';
 
 	let { duKien }: { duKien: DuKien } = $props();
 
-	const TEN: Record<Phan, string> = {
-		tayTrai: 'Bàn tay trái',
-		tayPhai: 'Bàn tay phải',
-		canhTay: 'Vị trí và đường đi của tay'
-	};
-	const NHAN: Record<DanhGiaPhan, string> = {
-		khop: 'Giống mẫu',
-		on: 'Bình thường',
-		'hoi-lech': 'Hơi khác mẫu',
-		'lech-nhieu': 'Khác mẫu nhiều',
-		'khong-thay': 'Ít thấy trong hình'
-	};
-	const TEN_GD: Record<GiaiDoan, string> = { dau: 'Đầu', giua: 'Giữa', cuoi: 'Cuối' };
+	const TEN: Record<Phan, string> = $derived({
+		tayTrai: t('Bàn tay trái', 'Left hand'),
+		tayPhai: t('Bàn tay phải', 'Right hand'),
+		canhTay: t('Vị trí và đường đi của tay', 'Arm position and path')
+	});
+	const NHAN: Record<DanhGiaPhan, string> = $derived({
+		khop: t('Giống mẫu', 'Matches'),
+		on: t('Bình thường', 'OK'),
+		'hoi-lech': t('Hơi khác mẫu', 'Slightly off'),
+		'lech-nhieu': t('Khác mẫu nhiều', 'Very different'),
+		'khong-thay': t('Ít thấy trong hình', 'Rarely in view')
+	});
+	const TEN_GD: Record<GiaiDoan, string> = $derived({ dau: t('Đầu', 'Start'), giua: t('Giữa', 'Middle'), cuoi: t('Cuối', 'End') });
 </script>
 
 <div class="bo-phan" data-testid="bo-phan">
@@ -32,14 +33,14 @@
 		{/each}
 	</ul>
 	<div class="giai-doan">
-		<span>Đoạn khác mẫu nhiều nhất</span>
-		<div class="ba-doan" role="img" aria-label={duKien.giaiDoanLechNhat ? `Đoạn ${TEN_GD[duKien.giaiDoanLechNhat].toLowerCase()} của động tác` : 'Không có đoạn nào nổi bật'}>
+		<span>{t('Đoạn khác mẫu nhiều nhất', 'Most different segment')}</span>
+		<div class="ba-doan" role="img" aria-label={duKien.giaiDoanLechNhat ? t(`Đoạn ${TEN_GD[duKien.giaiDoanLechNhat].toLowerCase()} của động tác`, `The ${TEN_GD[duKien.giaiDoanLechNhat].toLowerCase()} of the movement`) : t('Không có đoạn nào nổi bật', 'No segment stands out')}>
 			{#each GIAI_DOAN as g (g)}
 				<i class:lech={duKien.giaiDoanLechNhat === g}>{TEN_GD[g]}</i>
 			{/each}
 		</div>
 		{#if !duKien.giaiDoanLechNhat}
-			<small>{duKien.mucDo === 'dung' ? 'Không có. Cả động tác đều ổn.' : 'Không có đoạn nào nổi bật hẳn.'}</small>
+			<small>{duKien.mucDo === 'dung' ? t('Không có. Cả động tác đều ổn.', 'None. The whole movement looks fine.') : t('Không có đoạn nào nổi bật hẳn.', 'No single segment stands out.')}</small>
 		{/if}
 	</div>
 </div>

@@ -17,6 +17,15 @@
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import CircleX from '@lucide/svelte/icons/circle-x';
 	import X from '@lucide/svelte/icons/x';
+	import { t as tt, laEn } from '$lib/ngon-ngu.svelte';
+
+	const LOAI_EN: Record<TheLoai, string> = {
+		'doan-sai': 'Wrong word guess',
+		'cau-sai': 'Wrong sentence',
+		'loi-web': 'Website bug',
+		'de-xuat': 'Feature idea',
+		khac: 'Other'
+	};
 
 	const nguCanh = $state(gopY.nguCanh);
 	gopY.nguCanh = null; // dung mot lan
@@ -57,17 +66,17 @@
 	// ---- tu kiem tra camera (phan danh cho nguoi dung cua trang kiem tra he thong cu) ----
 	let camera = $state<{ dang: boolean; ok: boolean | null; chu: string }>({ dang: false, ok: null, chu: '' });
 	async function kiemCamera() {
-		camera = { dang: true, ok: null, chu: 'Mèo đang mở camera…' };
+		camera = { dang: true, ok: null, chu: tt('Mèo đang mở camera…', 'Mèo is opening the camera…') };
 		let stream: MediaStream | null = null;
 		try {
 			stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } });
 			const s = stream.getVideoTracks()[0].getSettings();
-			camera.chu = 'Camera đã bật. Mèo đang tải bộ nhận dáng người (lần đầu hơi lâu)…';
+			camera.chu = tt('Camera đã bật. Mèo đang tải bộ nhận dáng người (lần đầu hơi lâu)…', 'Camera is on. Mèo is loading the pose detector (slower the first time)…');
 			await napHolistic();
 			camera = {
 				dang: false,
 				ok: true,
-				chu: `Mọi thứ đều ổn: camera ${s.width}×${s.height}${s.frameRate ? `, ${Math.round(s.frameRate)} hình/giây` : ''}. Bạn có thể dùng VSLink rồi!`
+				chu: tt(`Mọi thứ đều ổn: camera ${s.width}×${s.height}${s.frameRate ? `, ${Math.round(s.frameRate)} hình/giây` : ''}. Bạn có thể dùng VSLink rồi!`, `All good: camera ${s.width}×${s.height}${s.frameRate ? `, ${Math.round(s.frameRate)} fps` : ''}. You are ready to use VSLink!`)
 			};
 		} catch (e) {
 			const ten = (e as Error)?.name;
@@ -76,12 +85,12 @@
 				ok: false,
 				chu:
 					ten === 'NotAllowedError'
-						? 'Trình duyệt đang chặn camera. Bấm vào biểu tượng ổ khoá cạnh địa chỉ web, cho phép Camera rồi thử lại.'
+						? tt('Trình duyệt đang chặn camera. Bấm vào biểu tượng ổ khoá cạnh địa chỉ web, cho phép Camera rồi thử lại.', 'The browser is blocking the camera. Click the lock icon next to the address bar, allow Camera, then try again.')
 						: ten === 'NotFoundError'
-							? 'Mèo không tìm thấy camera nào trên máy. Kiểm tra camera đã cắm hoặc đã bật chưa.'
+							? tt('Mèo không tìm thấy camera nào trên máy. Kiểm tra camera đã cắm hoặc đã bật chưa.', 'Mèo cannot find a camera. Check that one is plugged in and turned on.')
 							: ten === 'NotReadableError'
-								? 'Camera đang được ứng dụng khác dùng (Zoom, Meet…). Tắt ứng dụng đó rồi thử lại.'
-								: 'Camera chạy được nhưng Mèo chưa tải được bộ nhận dáng người. Kiểm tra mạng rồi thử lại.'
+								? tt('Camera đang được ứng dụng khác dùng (Zoom, Meet…). Tắt ứng dụng đó rồi thử lại.', 'The camera is in use by another app (Zoom, Meet…). Close that app and try again.')
+								: tt('Camera chạy được nhưng Mèo chưa tải được bộ nhận dáng người. Kiểm tra mạng rồi thử lại.', 'The camera works but Mèo could not load the pose detector. Check your network and try again.')
 			};
 		} finally {
 			stream?.getTracks().forEach((t) => t.stop());
@@ -93,36 +102,35 @@
 	});
 </script>
 
-<svelte:head><title>Góp ý và hỗ trợ · VSLink</title></svelte:head>
+<svelte:head><title>{tt('Góp ý và hỗ trợ', 'Feedback and help')} · VSLink</title></svelte:head>
 
 <div class="khung-trang trang">
 	<header>
-		<p class="nhan-nho">Góp ý và hỗ trợ</p>
-		<h1>Nhóm VSLink luôn muốn nghe bạn</h1>
+		<p class="nhan-nho">{tt('Góp ý và hỗ trợ', 'Feedback and help')}</p>
+		<h1>{tt('Nhóm VSLink luôn muốn nghe bạn', 'The VSLink team wants to hear from you')}</h1>
 		<p class="mo-ta">
-			Mèo đoán sai, web gặp lỗi hay bạn có ý tưởng mới? Gửi cho nhóm ở đây. Nếu muốn nhóm trả lời, hãy để lại email hoặc
-			Zalo.
+			{tt('Mèo đoán sai, web gặp lỗi hay bạn có ý tưởng mới? Gửi cho nhóm ở đây. Nếu muốn nhóm trả lời, hãy để lại email hoặc Zalo.', 'Wrong guess, a bug, or a new idea? Send it to the team here. Leave an email if you would like a reply.')}
 		</p>
 	</header>
 
 	<section class="the" aria-labelledby="gui">
-		<h2 id="gui"><MessageCircleHeart size={22} /> Gửi góp ý</h2>
+		<h2 id="gui"><MessageCircleHeart size={22} /> {tt('Gửi góp ý', 'Send feedback')}</h2>
 
 		{#if ketQua === 'ok'}
-			<BongMeo tamTrang="vui" cau="Gâu! Nhóm đã nhận được góp ý của bạn. Cảm ơn bạn nhiều nha!" />
+			<BongMeo tamTrang="vui" cau={tt('Gâu! Nhóm đã nhận được góp ý của bạn. Cảm ơn bạn nhiều nha!', 'Woof! The team got your message. Thank you so much!')} />
 			<div class="nut-ds">
-				<button class="nut phu" onclick={guiTiep}>Gửi thêm góp ý</button>
-				<a class="nut vien" href="{base}/">Về trang chủ</a>
+				<button class="nut phu" onclick={guiTiep}>{tt('Gửi thêm góp ý', 'Send another')}</button>
+				<a class="nut vien" href="{base}/">{tt('Về trang chủ', 'Back to home')}</a>
 			</div>
 		{:else}
 			<form onsubmit={gui} data-testid="form-gop-y">
 				<fieldset>
-					<legend>Bạn muốn góp ý về điều gì?</legend>
+					<legend>{tt('Bạn muốn góp ý về điều gì?', 'What is it about?')}</legend>
 					<div class="chip-ds">
 						{#each THE_LOAI as l (l.ma)}
 							<label class="chip" class:chon={theLoai === l.ma}>
 								<input type="radio" name="the-loai" value={l.ma} bind:group={theLoai} class="an-di" />
-								{l.ten}
+								{laEn() ? LOAI_EN[l.ma] : l.ten}
 							</label>
 						{/each}
 					</div>
@@ -131,106 +139,103 @@
 				{#if nguCanh && giuNguCanh && ((nguCanh.tuDoan?.length ?? 0) > 0 || nguCanh.cau)}
 					<div class="ngu-canh" data-testid="ngu-canh">
 						<div>
-							<b>Đính kèm kết quả vừa rồi</b>
-							{#if nguCanh.tuDoan?.length}<span>Mèo đoán: {nguCanh.tuDoan.join(', ')}</span>{/if}
-							{#if nguCanh.cau}<span>Câu Mèo ghép: “{nguCanh.cau}”</span>{/if}
+							<b>{tt('Đính kèm kết quả vừa rồi', 'Attach the latest result')}</b>
+							{#if nguCanh.tuDoan?.length}<span>{tt('Mèo đoán:', 'Mèo guessed:')} {nguCanh.tuDoan.join(', ')}</span>{/if}
+							{#if nguCanh.cau}<span>{tt('Câu Mèo ghép:', 'Mèo’s sentence:')} “{nguCanh.cau}”</span>{/if}
 						</div>
-						<button type="button" class="nut-chu" onclick={() => (giuNguCanh = false)} aria-label="Bỏ phần đính kèm">
+						<button type="button" class="nut-chu" onclick={() => (giuNguCanh = false)} aria-label={tt('Bỏ phần đính kèm', 'Remove attachment')}>
 							<X size={16} />
 						</button>
 					</div>
 				{/if}
 
 				<label class="o-nhap">
-					<span>Nội dung <em>(bắt buộc)</em></span>
+					<span>{tt('Nội dung', 'Message')} <em>{tt('(bắt buộc)', '(required)')}</em></span>
 					<textarea
 						bind:value={noiDung}
 						rows="5"
 						maxlength="2000"
 						required
 						placeholder={theLoai === 'doan-sai'
-							? 'Ví dụ: Mình ký “Mẹ” nhưng Mèo đoán là “Bố”.'
+							? tt('Ví dụ: Mình ký “Mẹ” nhưng Mèo đoán là “Bố”.', 'Example: I signed “Mẹ” (mother) but Mèo guessed “Bố” (father).')
 							: theLoai === 'loi-web'
-								? 'Bạn đang làm gì thì gặp lỗi? Lỗi hiện ra như thế nào?'
-								: 'Bạn muốn nói gì với nhóm?'}
+								? tt('Bạn đang làm gì thì gặp lỗi? Lỗi hiện ra như thế nào?', 'What were you doing when it happened? What did the error look like?')
+								: tt('Bạn muốn nói gì với nhóm?', 'What would you like to tell the team?')}
 						data-testid="noi-dung"
 					></textarea>
 				</label>
 
 				{#if canDungRa}
 					<label class="o-nhap">
-						<span>{theLoai === 'cau-sai' ? 'Câu đúng ra phải là' : 'Từ đúng ra phải là'} <em>(không bắt buộc)</em></span>
+						<span>{theLoai === 'cau-sai' ? tt('Câu đúng ra phải là', 'The correct sentence is') : tt('Từ đúng ra phải là', 'The correct word is')} <em>{tt('(không bắt buộc)', '(optional)')}</em></span>
 						<input type="text" bind:value={dungRa} maxlength="200" />
 					</label>
 				{/if}
 
 				<label class="o-nhap">
-					<span>Email hoặc Zalo để nhóm trả lời <em>(không bắt buộc)</em></span>
+					<span>{tt('Email hoặc Zalo để nhóm trả lời', 'Email for a reply')} <em>{tt('(không bắt buộc)', '(optional)')}</em></span>
 					<input type="text" bind:value={lienHe} maxlength="200" autocomplete="email" />
 				</label>
 
 				<label class="cong-tac">
 					<input type="checkbox" bind:checked={nguoiDiec} />
-					<span>Tôi là người Điếc hoặc khiếm thính <small>(không bắt buộc, giúp nhóm hiểu người dùng hơn)</small></span>
+					<span>{tt('Tôi là người Điếc hoặc khiếm thính', 'I am Deaf or hard of hearing')} <small>{tt('(không bắt buộc, giúp nhóm hiểu người dùng hơn)', '(optional, helps the team understand its users)')}</small></span>
 				</label>
 
 				<label class="bay" aria-hidden="true">Đừng điền ô này <input type="text" tabindex="-1" bind:value={web} autocomplete="off" /></label>
 
 				{#if ketQua === 'chua-cai-dat'}
 					<p class="canh-bao" role="alert">
-						Kênh góp ý đang được nhóm cài đặt, chưa gửi được lúc này. Bạn quay lại sau giúp Mèo nhé.
+						{tt('Kênh góp ý đang được nhóm cài đặt, chưa gửi được lúc này. Bạn quay lại sau giúp Mèo nhé.', 'The feedback channel is still being set up and cannot send right now. Please come back later.')}
 					</p>
 				{:else if ketQua === 'qua-nhieu'}
-					<p class="canh-bao" role="alert">Bạn vừa gửi khá nhiều góp ý. Đợi vài phút rồi gửi tiếp nhé.</p>
+					<p class="canh-bao" role="alert">{tt('Bạn vừa gửi khá nhiều góp ý. Đợi vài phút rồi gửi tiếp nhé.', 'You have sent several messages. Please wait a few minutes before sending more.')}</p>
 				{:else if ketQua === 'loi'}
-					<p class="canh-bao" role="alert">Chưa gửi được, có thể do mạng. Nội dung vẫn còn đây, bạn bấm gửi lại nhé.</p>
+					<p class="canh-bao" role="alert">{tt('Chưa gửi được, có thể do mạng. Nội dung vẫn còn đây, bạn bấm gửi lại nhé.', 'Could not send, perhaps a network issue. Your message is still here, please try again.')}</p>
 				{/if}
 
-				<p class="nho">Góp ý chỉ gồm những gì bạn viết ở trên và kết quả đính kèm. VSLink không gửi hình ảnh camera.</p>
+				<p class="nho">{tt('Góp ý chỉ gồm những gì bạn viết ở trên và kết quả đính kèm. VSLink không gửi hình ảnh camera.', 'Your message contains only what you wrote above and the attached result. VSLink never sends camera images.')}</p>
 				<button class="nut" type="submit" disabled={!hopLe || dangGui} data-testid="gui-gop-y">
 					<Send size={18} />
-					{dangGui ? 'Đang gửi…' : 'Gửi góp ý'}
+					{dangGui ? tt('Đang gửi…', 'Sending…') : tt('Gửi góp ý', 'Send feedback')}
 				</button>
 			</form>
 		{/if}
 	</section>
 
 	<section class="the" aria-labelledby="ho-tro">
-		<h2 id="ho-tro"><LifeBuoy size={22} /> Gặp sự cố?</h2>
+		<h2 id="ho-tro"><LifeBuoy size={22} /> {tt('Gặp sự cố?', 'Having trouble?')}</h2>
 		<details>
-			<summary>Camera không bật được</summary>
+			<summary>{tt('Camera không bật được', 'The camera will not turn on')}</summary>
 			<p>
-				Trình duyệt cần bạn cho phép dùng camera. Bấm vào biểu tượng ổ khoá cạnh địa chỉ web, chọn cho phép Camera rồi tải
-				lại trang. Nếu camera đang mở trong ứng dụng khác (Zoom, Meet…), hãy tắt ứng dụng đó trước.
+				{tt('Trình duyệt cần bạn cho phép dùng camera. Bấm vào biểu tượng ổ khoá cạnh địa chỉ web, chọn cho phép Camera rồi tải lại trang. Nếu camera đang mở trong ứng dụng khác (Zoom, Meet…), hãy tắt ứng dụng đó trước.', 'Your browser needs permission to use the camera. Click the lock icon next to the address bar, allow Camera, then reload the page. If another app (Zoom, Meet…) is using the camera, close it first.')}
 			</p>
 		</details>
 		<details>
-			<summary>Mèo hay đoán sai</summary>
+			<summary>{tt('Mèo hay đoán sai', 'Mèo often guesses wrong')}</summary>
 			<p>
-				Ngồi đủ sáng, ánh sáng từ phía trước mặt. Lùi ra để camera thấy bạn từ đầu đến bụng. Giơ tay lên ký rồi hạ hẳn tay
-				xuống sau mỗi từ. Bạn cũng có thể xem video mẫu ở mục Học để ký giống cách Mèo đã học.
+				{tt('Ngồi đủ sáng, ánh sáng từ phía trước mặt. Lùi ra để camera thấy bạn từ đầu đến bụng. Giơ tay lên ký rồi hạ hẳn tay xuống sau mỗi từ. Bạn cũng có thể xem video mẫu ở mục Học để ký giống cách Mèo đã học.', 'Sit in good light, coming from in front of you. Move back so the camera sees you from head to waist. Raise your hands to sign, then lower them fully after each word. You can also watch the reference videos in Learn to sign the way Mèo learned.')}
 			</p>
 		</details>
 		<details>
-			<summary>Web chạy chậm hoặc giật</summary>
+			<summary>{tt('Web chạy chậm hoặc giật', 'The site is slow or choppy')}</summary>
 			<p>
-				Một số máy yếu xử lý camera chậm. Hãy đóng bớt các thẻ khác, hoặc dùng “Tải video lên” ở trang Dịch: Mèo xem từng
-				hình trong video nên không phụ thuộc tốc độ máy.
+				{tt('Một số máy yếu xử lý camera chậm. Hãy đóng bớt các thẻ khác, hoặc dùng “Tải video lên” ở trang Dịch: Mèo xem từng hình trong video nên không phụ thuộc tốc độ máy.', 'Some slower computers process the camera slowly. Close other tabs, or use “Video” upload on the Translate page: Mèo reads every frame of the video, so speed does not matter.')}
 			</p>
 		</details>
 		<details>
-			<summary>Video quay bằng điện thoại không mở được</summary>
-			<p>Một số điện thoại quay video định dạng HEVC. Hãy quay lại ở chế độ H.264 hoặc gửi video dạng .mp4, .webm.</p>
+			<summary>{tt('Video quay bằng điện thoại không mở được', 'A phone video will not open')}</summary>
+			<p>{tt('Một số điện thoại quay video định dạng HEVC. Hãy quay lại ở chế độ H.264 hoặc gửi video dạng .mp4, .webm.', 'Some phones record in HEVC. Record again in H.264 mode, or send an .mp4 or .webm file.')}</p>
 		</details>
 
 		<div class="kiem-camera">
 			<div>
-				<b>Tự kiểm tra camera</b>
-				<span class="nho">Mèo thử mở camera và tải bộ nhận dáng người trên máy bạn.</span>
+				<b>{tt('Tự kiểm tra camera', 'Check your camera')}</b>
+				<span class="nho">{tt('Mèo thử mở camera và tải bộ nhận dáng người trên máy bạn.', 'Mèo tries to open your camera and load the pose detector on your device.')}</span>
 			</div>
 			<button class="nut phu" onclick={kiemCamera} disabled={camera.dang} data-testid="kiem-camera">
 				<Camera size={18} />
-				{camera.dang ? 'Đang kiểm tra…' : 'Kiểm tra camera'}
+				{camera.dang ? tt('Đang kiểm tra…', 'Checking…') : tt('Kiểm tra camera', 'Check camera')}
 			</button>
 			{#if camera.chu}
 				<p class="kq-camera" class:ok={camera.ok === true} class:loi={camera.ok === false} role="status">

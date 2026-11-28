@@ -4,6 +4,7 @@
 // Nap luc chay (khong nhung vao ma) de thay video khong can dung lai ca web.
 import { DUONG_DAN } from './duong-dan';
 import type { Tu } from './tu-vung';
+import { t } from '$lib/ngon-ngu.svelte';
 
 export type Mien = 'bac' | 'trung' | 'nam';
 export type VideoMau = {
@@ -21,7 +22,17 @@ export type TrangThaiVideo = 'tot' | 'kha' | 'nghi' | 'tay' | 'khong' | 'cho';
 export type MucVideo = { trang_thai: TrangThaiVideo; chinh?: VideoMau; khac?: VideoMau[] };
 export type TepVideoMau = { phien_ban: number; ngay?: string; tu: Record<string, MucVideo> };
 
-export const TEN_MIEN: Record<Mien, string> = { bac: 'miền Bắc', trung: 'miền Trung', nam: 'miền Nam' };
+export const TEN_MIEN: Record<Mien, string> = {
+	get bac() {
+		return t('miền Bắc', 'Northern');
+	},
+	get trung() {
+		return t('miền Trung', 'Central');
+	},
+	get nam() {
+		return t('miền Nam', 'Southern');
+	}
+};
 
 /** Ma QIPEDC: D0001B / D0001N / D0001T = mien Bac / Nam / Trung; khong duoi = mot cach ky. */
 export function mienTuMa(ma: string): Mien | null {
@@ -54,16 +65,16 @@ export function videoCua(tep: TepVideoMau, tu: Tu): VideoCuaTu {
 		if (muc.trang_thai === 'khong' || !muc.chinh) return { ds: [], daDuyet: false, canhBao: null };
 		const ds = [muc.chinh, ...(muc.khac ?? [])];
 		if (muc.trang_thai === 'nghi')
-			return { ds, daDuyet: false, canhBao: 'Cách ký trong video có thể khác cách Mèo chấm, vì nhóm chưa duyệt từ này.' };
+			return { ds, daDuyet: false, canhBao: t('Cách ký trong video có thể khác cách Mèo chấm, vì nhóm chưa duyệt từ này.', 'The signing in this video may differ from how Mèo grades, because our team has not reviewed this word yet.') };
 		return { ds, daDuyet: true, canhBao: null };
 	}
 	if (/workers\.dev\//.test(tu.video))
-		return { ds: [{ url: tu.video, nguon: 'cu' }], daDuyet: false, canhBao: 'Video cũ, chưa được duyệt lại.' };
+		return { ds: [{ url: tu.video, nguon: 'cu' }], daDuyet: false, canhBao: t('Video cũ, chưa được duyệt lại.', 'Old video, not yet re-reviewed.') };
 	return { ds: [], daDuyet: false, canhBao: null };
 }
 
 export function nhanVideo(v: VideoMau, thuTu: number): string {
 	const mien = v.mien ? TEN_MIEN[v.mien] : null;
-	if (thuTu === 0) return mien ? `Mèo chấm theo cách này (${mien})` : 'Mèo chấm theo cách này';
-	return mien ? `Cách ${mien}` : `Cách ký ${thuTu + 1}`;
+	if (thuTu === 0) return mien ? t(`Mèo chấm theo cách này (${mien})`, `Mèo grades this variant (${mien})`) : t('Mèo chấm theo cách này', 'Mèo grades this variant');
+	return mien ? t(`Cách ${mien}`, `${mien} variant`) : t(`Cách ký ${thuTu + 1}`, `Variant ${thuTu + 1}`);
 }
