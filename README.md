@@ -1,115 +1,120 @@
 # VSLink
 
-Web nhận dạng 400 từ Ngôn ngữ Ký hiệu Việt Nam (VSL) qua camera và giúp người nghe học ký hiệu. Mô hình chạy hoàn toàn trên trình duyệt, hình ảnh không rời khỏi máy người dùng. Linh vật của web là chú chó Mèo, nhận xét sau mỗi lần ký.
+[Tiếng Việt](README.vi.md) · **English**
 
-Dự án của nhóm học sinh lớp 11, Trường Phổ thông Năng khiếu (ĐHQG-HCM). Mô hình nhận dạng huấn luyện ở repo [vslink-spoter](https://github.com/VSLinkProject/vslink-spoter).
+A website that recognizes 400 signs of Vietnamese Sign Language (VSL) through a webcam and helps hearing people learn to sign. The model runs entirely in the browser, so camera images never leave the user’s device. The mascot is Mèo, a dog (whose name means “cat” in Vietnamese) who gives feedback after every attempt. The interface is bilingual (VI | EN button); English version: <https://vslinkproject.github.io/vslink/?lang=en>.
+
+A project by Grade 11 students at the High School for the Gifted (VNU-HCM), Vietnam. The recognition model is trained in the [vslink-spoter](https://github.com/VSLinkProject/vslink-spoter) repository.
 
 <p align="center">
-  <img src="docs/anh/trang-chu.webp" width="720" alt="Trang chủ VSLink">
+  <img src="docs/anh/trang-chu.webp" width="720" alt="VSLink home page">
 </p>
 
-| Tập ký một từ | Dịch trên điện thoại |
+| Practising one sign | Translating on a phone |
 | --- | --- |
-| <img src="docs/anh/tap-ky.webp" width="480" alt="Tập ký"> | <img src="docs/anh/dich-dien-thoai.webp" width="240" alt="Dịch trên điện thoại"> |
+| <img src="docs/anh/tap-ky.webp" width="480" alt="Practice"> | <img src="docs/anh/dich-dien-thoai.webp" width="240" alt="Translate on a phone"> |
 
-Ảnh chụp ở chế độ giả lập (`?gia-lap=1`): một "người que" ký thay camera và video mẫu là video giả. Bản thật dùng camera và video của Từ điển Ngôn ngữ ký hiệu QIPEDC.
+Screenshots are taken in simulation mode (`?gia-lap=1`): a stick figure signs instead of the camera and the sample videos are placeholders. The real app uses the camera and videos from the QIPEDC Vietnamese Sign Language Dictionary.
 
-## Tính năng
+## Features
 
-| Trang | Chức năng |
+| Page | What it does |
 | --- | --- |
-| Dịch | Ký trước camera, web tự nhận lúc bắt đầu và kết thúc (giơ tay, ký, hạ tay). Hiện 5 từ khả năng nhất kèm %, cảnh báo khi chưa chắc. Có thể tải video lên. |
-| Ghép câu (thử nghiệm) | Ký từng từ; top-3 của mỗi từ được gửi tới Gemini để chọn từ hợp ngữ cảnh và đổi trật tự ký hiệu sang câu tiếng Việt. Không có Worker thì nối từ theo thứ tự ký. Nghiên cứu ở [`nghien-cuu/ghep-cau/`](nghien-cuu/ghep-cau/README.md). |
-| Học | Thư viện 400 từ, 19 chủ đề, tìm không dấu. Mỗi lần ký được chấm Đúng / Gần đúng / Chưa đúng, chỉ ra bàn tay hay đoạn nào khác mẫu, rồi Mèo nhận xét. |
-| Đố vui | Xem ký hiệu đoán nghĩa, hoặc thấy chữ rồi tự ký. |
-| Tiến độ | Chuỗi ngày học, từ đã thuộc, ôn tập giãn cách theo hộp Leitner (1, 2, 4, 7, 15 ngày). Lưu trên trình duyệt, không cần tài khoản. |
-| Về dự án, Góp ý | Giới thiệu nhóm, cách web hoạt động, giới hạn. Góp ý được gửi về Google Sheet của nhóm. |
+| Translate | Sign to the camera; the site detects the start and end automatically (raise hands, sign, lower hands). Shows the 5 most likely words with percentages and warns when unsure. Videos can also be uploaded. |
+| Sentence (experimental) | Sign word by word; the top 3 candidates of each word are sent to Gemini to pick the word that fits the context and reorder the signs into a Vietnamese sentence. Without the Worker, words are joined in signing order. Research in [`nghien-cuu/ghep-cau/`](nghien-cuu/ghep-cau/README.md). |
+| Learn | Library of 400 words in 19 topics, searchable without diacritics. Each attempt is graded Correct / Almost / Not yet, shows which hand or segment differs from the sample, and Mèo comments. |
+| Quiz | Watch a sign and guess its meaning, or see a word and sign it. |
+| Progress | Daily streak, learned words, spaced review with Leitner boxes (1, 2, 4, 7, 15 days). Stored in the browser, no account needed. |
+| About, Feedback | The team, how the site works, limitations. Feedback is sent to the team’s Google Sheet. |
 
-## Cách hoạt động
+## How it works
 
 ```
-Camera → MediaPipe Holistic → 75 điểm/khung → khung vuông → cắt đoạn → 60 khung → mô hình ONNX → 400 xác suất
-         (33 thân + 21×2 tay)   (x, y)          (như VSL400)  (theo giây)   (linspace)   (SPOTER)
+Camera → MediaPipe Holistic → 75 points/frame → square frame → segmentation → 60 frames → ONNX model → 400 probabilities
+         (33 body + 21×2 hands)  (x, y)          (as in VSL400)  (in seconds)    (linspace)   (SPOTER)
 ```
 
-- Tay trái, tay phải gán theo cơ thể người ký trên ảnh gốc, chỉ lật gương khi hiển thị, để khớp với dữ liệu huấn luyện.
-- VSL400 quay ở khung 1080×1080, nên webcam 16:9 được đệm thành khung vuông ảo (không cắt hình) để dáng người không bị kéo dãn.
-- Cắt đoạn tự động (`src/lib/loi/cat-doan.ts`) là một máy trạng thái CHỜ → ĐANG KÝ → ĐANG CHẤM → NGHỈ; mọi ngưỡng tính bằng giây nên không phụ thuộc tốc độ máy.
-- Khi ký trực tiếp, 60 khung được lấy cách đều theo thời gian (nội suy, `lay-mau.ts`) để máy giật hình không làm lệch nhịp động tác.
-- Chấm khi học (`src/lib/loi/danh-gia.ts`): Đúng là từ đó đứng hạng 1, Gần đúng là hạng 2–5. Bộ phận và đoạn khác mẫu được đo bằng phân tích che bớt (Zeiler & Fergus, 2014): che từng bàn tay, cánh tay, hoặc "đứng hình" từng đoạn, rồi xem xác suất thay đổi thế nào. Cả 7 biến thể chạy trong một lần gọi mô hình.
-- Mèo nhận xét: web chỉ gửi dữ kiện đã đo (từ, hạng, %, nhãn bộ phận), không gửi hình hay toạ độ, tới Cloudflare Worker để Gemini diễn đạt lại. Đúng hay sai luôn do mô hình quyết định. Không có mạng hoặc hết lượt thì Mèo dùng lời soạn sẵn.
+- Left and right hands are assigned by the signer’s body on the original image and only mirrored for display, to match the training data.
+- VSL400 is filmed at 1080×1080, so the 16:9 webcam image is padded to a virtual square (not cropped) so the body is not stretched.
+- Automatic segmentation (`src/lib/loi/cat-doan.ts`) is a state machine WAITING → SIGNING → SCORING → RESTING; all thresholds are in seconds, so it does not depend on device speed.
+- For live signing, the 60 frames are sampled evenly in time (interpolation, `lay-mau.ts`) so dropped frames do not distort the rhythm of the movement.
+- Grading in Learn (`src/lib/loi/danh-gia.ts`): Correct means the target word ranks 1st, Almost means 2nd–5th. The part and segment that differ from the sample are measured with occlusion analysis (Zeiler & Fergus, 2014): hide each hand or the arm, or “freeze” each segment, and see how the probability changes. All 7 variants run in a single model call.
+- Mèo’s feedback: the site sends only measured facts (word, rank, %, part label), never images or coordinates, to a Cloudflare Worker where Gemini rephrases them. The model always decides right or wrong. Without a network connection, when the quota runs out, or in English mode, Mèo uses pre-written lines.
 
-## Số liệu mô hình
+## Model results
 
-Tập kiểm tra VSL400: 9.751 video của 10 người ký mà mô hình chưa gặp khi huấn luyện.
+VSL400 test set: 9,751 videos from 10 signers the model never saw during training.
 
-| | Kết quả |
+| | Result |
 | --- | --- |
-| Top-1 | 89,51 % |
-| Top-5 | 97,81 % |
-| So với mô hình trước (89,31 %) | McNemar p = 0,116, chưa khác biệt có ý nghĩa thống kê |
-| ONNX Runtime Web so với Python | lệch < 0,0001, từ đoán trùng 100 % (kiểm ở `/kiem-tra/`) |
+| Top-1 | 89.51 % |
+| Top-5 | 97.81 % |
+| vs. previous model (89.31 %) | McNemar p = 0.116, not a statistically significant difference |
+| ONNX Runtime Web vs. Python | difference < 0.0001, identical predicted word 100 % of the time (checked at `/kiem-tra/`) |
 
-Với webcam ngoài phòng quay (ánh sáng, góc máy khác), độ chính xác có thể thấp hơn, nên web luôn hiện 5 khả năng.
+With webcams outside the studio (different lighting and camera angles), accuracy can be lower, so the site always shows 5 possibilities.
 
-## Chạy thử
+## Run it locally
 
-Cần Node.js 22.12 trở lên.
+Requires Node.js 22.12 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Mở http://localhost:5173. Camera chỉ chạy ở `localhost` hoặc `https`. Không có camera thì thêm `?gia-lap=1` (ví dụ `/dich/?gia-lap=1`) để "người que" ký thay. Lần đầu mở camera, web tải mô hình MediaPipe (hơn 10 MB) và mô hình ký hiệu (14 MB).
+Open http://localhost:5173. The camera only works on `localhost` or `https`. Without a camera, add `?gia-lap=1` (for example `/dich/?gia-lap=1`) and a stick figure signs instead. The first time the camera opens, the site downloads the MediaPipe model (over 10 MB) and the sign model (14 MB).
 
-Cài Worker cho Mèo AI, Ghép câu, góp ý và đưa lên GitHub Pages: xem [`docs/cai-dat.md`](docs/cai-dat.md). Trang kiểm tra hệ thống và công cụ chọn video mẫu cho nhóm: xem [`docs/cong-cu-nhom.md`](docs/cong-cu-nhom.md).
+Setting up the Worker for Mèo AI, Sentence and Feedback, and deploying to GitHub Pages: see [`docs/cai-dat.md`](docs/cai-dat.md) (Vietnamese). The system check page and the sample-video picker for the team: see [`docs/cong-cu-nhom.md`](docs/cong-cu-nhom.md) (Vietnamese).
 
-## Kiểm thử
+## Tests
 
 ```bash
-npm test                          # kiểm thử đơn vị (79)
-npm run check                     # kiểm tra kiểu TypeScript / Svelte
-npx playwright install chromium   # lần đầu
-npm run test:e2e                  # end-to-end trên bản build, máy tính và điện thoại
+npm test                          # unit tests (79)
+npm run check                     # TypeScript / Svelte type check
+npx playwright install chromium   # first time only
+npm run test:e2e                  # end-to-end on the build, desktop and mobile
 ```
 
-- Đơn vị (`tests/unit/`): lấy 60 khung khớp `np.linspace` của notebook, đổi toạ độ sang khung vuông, gán tay, cắt đoạn (máy nhanh/chậm, rung tay, mất người, ký quá ngắn), chấm và che bớt, lời Mèo, hộp Leitner, Worker với Gemini giả lập, khớp tên QIPEDC.
-- End-to-end (`tests/e2e/`): ONNX Runtime Web khớp Python; mọi trang mở không lỗi, không tràn ngang; luồng Dịch / Học / Đố vui / Tiến độ bằng người que; Worker giả lập chỉ nhận đúng 12 trường dữ kiện; công cụ chọn video mẫu với trang QIPEDC giả. Chạy được cả với `BASE_PATH=/vslink` như trên GitHub Pages.
+- Unit (`tests/unit/`): 60-frame sampling matching the notebook’s `np.linspace`, coordinate conversion to the square frame, hand assignment, segmentation (fast/slow devices, shaky hands, signer leaving, too-short signs), grading and occlusion, Mèo’s lines, Leitner boxes, Worker with a mocked Gemini, QIPEDC name matching.
+- End-to-end (`tests/e2e/`): ONNX Runtime Web matches Python; every page opens without errors or horizontal overflow; Translate / Learn / Quiz / Progress flows with the stick figure; the mocked Worker accepts exactly the 12 fact fields; the sample-video picker against a mocked QIPEDC page. Also runs with `BASE_PATH=/vslink` as on GitHub Pages.
 
-## Giới hạn
+## Limitations
 
-- Chỉ 400 từ đơn, ký từng từ một. Ghép câu vẫn phải hạ tay giữa các từ, và câu còn đơn giản vì bộ từ thiếu đại từ, từ hỏi.
-- MediaPipe Holistic tính cả lưới khuôn mặt nên máy yếu có thể dưới 6 hình/giây; khi đó nên dùng Tải video lên.
-- Video HEVC của một số điện thoại không mở được trên Chrome/Edge; nên quay H.264 hoặc WebM.
-- Video mẫu phát trực tiếp từ QIPEDC; nếu bị chặn, web hiện nút mở ở tab mới.
-- Tiến độ lưu theo trình duyệt, đổi máy hoặc xoá dữ liệu trình duyệt là mất.
-- Khung xương mẫu (cho từ chưa có video) không có nét mặt, mỗi bàn tay chỉ 21 điểm.
+- Only 400 single words, signed one at a time. Sentence mode still requires lowering the hands between words, and sentences are simple because the vocabulary lacks pronouns and question words.
+- MediaPipe Holistic also computes the face mesh, so slow computers may drop below 6 frames per second; video upload is recommended then.
+- HEVC videos from some phones do not open in Chrome/Edge; record in H.264 or WebM.
+- Sample videos stream directly from QIPEDC; if blocked, the site shows a button to open them in a new tab.
+- Progress is stored per browser and is lost when changing devices or clearing browser data.
+- Sample skeletons (for words without a video) have no facial expression, and each hand has only 21 points.
 
-## Vai trò của AI
+## Role of AI
 
-- Trong sản phẩm: Gemini (Google), gọi qua Cloudflare Worker, dùng cho Ghép câu và lời nhận xét của Mèo. Gemini chỉ nhận dữ kiện dạng chữ và số, không nhận hình ảnh, và không quyết định đúng sai.
-- Khi làm repo: nhóm dùng Claude (Anthropic) hỗ trợ viết phần lớn mã web (giao diện, nhận dạng trên trình duyệt, phân tích che bớt, Ghép câu) và xuất mô hình sang ONNX. Nhóm lên ý tưởng, đọc lại, chỉnh sửa, tích hợp và kiểm tra bằng kiểm thử đơn vị, end-to-end và so kết quả ONNX với Python. Một số commit có ghi `Co-Authored-By: Claude` trong lịch sử git, nhưng không phải mọi phần có AI hỗ trợ đều được đánh dấu như vậy.
+- In the product: Gemini (Google), called through a Cloudflare Worker, is used for Sentence mode and Mèo’s comments. Gemini only receives text and numbers, never images, and never decides right or wrong.
+- In building this repo: the team used Claude (Anthropic) to help write most of the web code (interface, in-browser recognition, occlusion analysis, Sentence mode) and to export the model to ONNX. The team came up with the ideas, then read, edited, integrated and tested the code with unit tests, end-to-end tests and ONNX-vs-Python comparisons. Some commits carry `Co-Authored-By: Claude` in the git history, but not every AI-assisted part is marked this way.
 
-## Cấu trúc thư mục
+## Folder structure
 
 ```
-src/lib/loi/          lõi: keypoint, cắt đoạn, lấy mẫu, ONNX, MediaPipe, chấm + che bớt, camera
-src/lib/meo/          Mèo: hình, lời soạn sẵn, gọi Worker
-src/lib/cau/          Ghép câu
-src/lib/kho/          tiến độ, hộp Leitner (localStorage)
-src/lib/hoc/          thư viện từ, trang tập ký
-src/lib/thanh-phan/   khung camera, video mẫu, top 5, bảng bộ phận
-src/lib/cong-cu/      công cụ chọn video mẫu
-src/routes/           các trang
-static/models/        vsl400.onnx (vào [B, 60, 75, 2] → ra [B, 400])
+src/lib/loi/          core: keypoints, segmentation, sampling, ONNX, MediaPipe, grading + occlusion, camera
+src/lib/meo/          Mèo: artwork, pre-written lines, Worker calls
+src/lib/cau/          Sentence mode
+src/lib/kho/          progress, Leitner boxes (localStorage)
+src/lib/hoc/          word library, practice page
+src/lib/thanh-phan/   camera frame, sample video, top 5, part table
+src/lib/cong-cu/      sample-video picker
+src/lib/ngon-ngu.svelte.ts, src/lib/du-lieu/nghia-en.json   VI | EN interface and English glosses
+src/routes/           pages
+static/models/        vsl400.onnx (input [B, 60, 75, 2] → output [B, 400])
 static/du-lieu/       video-mau.json, khung-mau/
-worker/               Cloudflare Worker (Mèo, Ghép câu, góp ý)
-nghien-cuu/           ghép câu (gloss → câu), xuất khung xương mẫu
-scripts/              chép wasm, tải mô hình MediaPipe, tạo dữ liệu
+worker/               Cloudflare Worker (Mèo, Sentence, Feedback)
+nghien-cuu/           sentence building (gloss → sentence), sample skeleton export
+scripts/              copy wasm, download MediaPipe models, build data
 ```
 
-## Tài liệu tham khảo
+Folder and file names are in Vietnamese without diacritics (for example *loi* = core, *meo* = Mèo, *cau* = sentence, *kho* = storage, *hoc* = learn, *thanh-phan* = components).
+
+## References
 
 - Boháček, M., & Hrúz, M. (2022). Sign pose-based transformer for word-level sign language recognition. *WACV Workshops*.
 - Grishchenko, I., & Bazarevsky, V. (2020). *MediaPipe Holistic: Simultaneous face, hand and pose prediction, on device*. Google AI Blog.
@@ -118,9 +123,9 @@ scripts/              chép wasm, tải mô hình MediaPipe, tạo dữ liệu
 - Leitner, S. (1972). *So lernt man lernen*. Herder.
 - Cepeda, N. J., et al. (2006). Distributed practice in verbal recall tasks. *Psychological Bulletin*.
 - W3C. (2018). *Web Content Accessibility Guidelines (WCAG) 2.1*.
-- Bộ dữ liệu VSL400; video mẫu từ Từ điển Ngôn ngữ ký hiệu, dự án QIPEDC, Bộ GD&ĐT (qipedc.moet.gov.vn).
-- Thư viện: ONNX Runtime Web, MediaPipe Tasks Vision, SvelteKit, Lucide, Nunito.
+- VSL400 dataset; sample videos from the Sign Language Dictionary, QIPEDC project, Vietnam Ministry of Education and Training (qipedc.moet.gov.vn).
+- Libraries: ONNX Runtime Web, MediaPipe Tasks Vision, SvelteKit, Lucide, Nunito.
 
-## Giấy phép
+## License
 
-Mã nguồn theo GPL-3.0 ([LICENSE](LICENSE)). Video mẫu thuộc QIPEDC; mô hình huấn luyện trên VSL400 và tuân theo điều khoản của bộ dữ liệu. Linh vật Mèo được vẽ riêng cho dự án.
+Source code under GPL-3.0 ([LICENSE](LICENSE)). Sample videos belong to QIPEDC; the model is trained on VSL400 and follows the dataset’s terms. The Mèo mascot was drawn for this project.
