@@ -2,19 +2,19 @@
 
 [Tiếng Việt](README.vi.md) · **English**
 
-A website that recognizes 400 signs of Vietnamese Sign Language (VSL) through a webcam and helps hearing people learn to sign. The model runs entirely in the browser, so camera images never leave the user’s device. The mascot is Mèo, a dog (whose name means “cat” in Vietnamese) who gives feedback after every attempt. The interface is bilingual (VI | EN button); English version: <https://vslinkproject.github.io/vslink/?lang=en>.
+A website that recognizes 400 signs of Vietnamese Sign Language (VSL) through a webcam and helps hearing people learn to sign. The model runs entirely in the browser, so camera images never leave the user’s device. The site’s mascot is Mèo, a dog who gives feedback after every attempt.
 
 A project by Grade 11 students at the High School for the Gifted (VNU-HCM), Vietnam. The recognition model is trained in the [vslink-spoter](https://github.com/VSLinkProject/vslink-spoter) repository.
 
 <p align="center">
-  <img src="docs/anh/trang-chu.webp" width="720" alt="VSLink home page">
+  <img src="docs/anh/trang-chu-en.webp" width="720" alt="VSLink home page">
 </p>
 
 | Practising one sign | Translating on a phone |
 | --- | --- |
-| <img src="docs/anh/tap-ky.webp" width="480" alt="Practice"> | <img src="docs/anh/dich-dien-thoai.webp" width="240" alt="Translate on a phone"> |
+| <img src="docs/anh/tap-ky-en.webp" width="480" alt="Practice"> | <img src="docs/anh/dich-dien-thoai-en.webp" width="240" alt="Translate on a phone"> |
 
-Screenshots are taken in simulation mode (`?gia-lap=1`): a stick figure signs instead of the camera and the sample videos are placeholders. The real app uses the camera and videos from the QIPEDC Vietnamese Sign Language Dictionary.
+Screenshots are taken in simulation mode (`?gia-lap=1`): a stick figure signs instead of the camera and the sample video is a placeholder. The real app uses the camera and videos from the QIPEDC Vietnamese Sign Language Dictionary.
 
 ## Features
 
@@ -39,7 +39,7 @@ Camera → MediaPipe Holistic → 75 points/frame → square frame → segmentat
 - Automatic segmentation (`src/lib/loi/cat-doan.ts`) is a state machine WAITING → SIGNING → SCORING → RESTING; all thresholds are in seconds, so it does not depend on device speed.
 - For live signing, the 60 frames are sampled evenly in time (interpolation, `lay-mau.ts`) so dropped frames do not distort the rhythm of the movement.
 - Grading in Learn (`src/lib/loi/danh-gia.ts`): Correct means the target word ranks 1st, Almost means 2nd–5th. The part and segment that differ from the sample are measured with occlusion analysis (Zeiler & Fergus, 2014): hide each hand or the arm, or “freeze” each segment, and see how the probability changes. All 7 variants run in a single model call.
-- Mèo’s feedback: the site sends only measured facts (word, rank, %, part label), never images or coordinates, to a Cloudflare Worker where Gemini rephrases them. The model always decides right or wrong. Without a network connection, when the quota runs out, or in English mode, Mèo uses pre-written lines.
+- Mèo’s feedback: the site sends only measured facts (word, rank, %, part label), never images or coordinates, to a Cloudflare Worker where Gemini rephrases them. The model always decides right or wrong. Without a network connection or when the quota runs out, Mèo uses pre-written lines.
 
 ## Model results
 
@@ -65,7 +65,7 @@ npm run dev
 
 Open http://localhost:5173. The camera only works on `localhost` or `https`. Without a camera, add `?gia-lap=1` (for example `/dich/?gia-lap=1`) and a stick figure signs instead. The first time the camera opens, the site downloads the MediaPipe model (over 10 MB) and the sign model (14 MB).
 
-Setting up the Worker for Mèo AI, Sentence and Feedback, and deploying to GitHub Pages: see [`docs/cai-dat.md`](docs/cai-dat.md) (Vietnamese). The system check page and the sample-video picker for the team: see [`docs/cong-cu-nhom.md`](docs/cong-cu-nhom.md) (Vietnamese).
+Setting up the Worker for Mèo AI, Sentence and Feedback, and deploying to GitHub Pages: see [`docs/cai-dat.md`](docs/cai-dat.md) The system check page and the sample-video picker for the team: see [`docs/cong-cu-nhom.md`](docs/cong-cu-nhom.md).
 
 ## Tests
 
@@ -103,7 +103,6 @@ src/lib/kho/          progress, Leitner boxes (localStorage)
 src/lib/hoc/          word library, practice page
 src/lib/thanh-phan/   camera frame, sample video, top 5, part table
 src/lib/cong-cu/      sample-video picker
-src/lib/ngon-ngu.svelte.ts, src/lib/du-lieu/nghia-en.json   VI | EN interface and English glosses
 src/routes/           pages
 static/models/        vsl400.onnx (input [B, 60, 75, 2] → output [B, 400])
 static/du-lieu/       video-mau.json, khung-mau/
@@ -111,8 +110,6 @@ worker/               Cloudflare Worker (Mèo, Sentence, Feedback)
 nghien-cuu/           sentence building (gloss → sentence), sample skeleton export
 scripts/              copy wasm, download MediaPipe models, build data
 ```
-
-Folder and file names are in Vietnamese without diacritics (for example *loi* = core, *meo* = Mèo, *cau* = sentence, *kho* = storage, *hoc* = learn, *thanh-phan* = components).
 
 ## References
 

@@ -2,7 +2,7 @@
 
 **Tiếng Việt** · [English](README.md)
 
-Web nhận dạng 400 từ Ngôn ngữ Ký hiệu Việt Nam (VSL) qua camera và giúp người nghe học ký hiệu. Mô hình chạy hoàn toàn trên trình duyệt, hình ảnh không rời khỏi máy người dùng. Linh vật của web là chú chó Mèo, nhận xét sau mỗi lần ký. Giao diện có hai ngôn ngữ (nút VI | EN), bản tiếng Anh: <https://vslinkproject.github.io/vslink/?lang=en>.
+Web nhận dạng 400 từ Ngôn ngữ Ký hiệu Việt Nam (VSL) qua camera và giúp người nghe học ký hiệu. Mô hình chạy hoàn toàn trên trình duyệt, hình ảnh không rời khỏi máy người dùng. Linh vật của web là chú chó Mèo, nhận xét sau mỗi lần ký.
 
 Dự án của nhóm học sinh lớp 11, Trường Phổ thông Năng khiếu (ĐHQG-HCM). Mô hình nhận dạng huấn luyện ở repo [vslink-spoter](https://github.com/VSLinkProject/vslink-spoter).
 
