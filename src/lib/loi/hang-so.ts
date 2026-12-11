@@ -40,3 +40,17 @@ export const DANH_GIA = {
 	xacSuatToiThieu: 0.02,
 	tayVangNhieu: 0.4 // mat dau tay tren 40 % so khung -> canh bao ghi hinh
 } as const;
+
+// W8 cach B (so-sanh-b.ts): khoang cach khung xuong minh <-> mau. Nguong = p90 tren cac lan
+// mo hinh nhan DUNG o test VSL400 (notebook W8, 11/12/2026, 9.086 video).
+// vuot nguong -> "hoi khac"; vuot DO_LAN x nguong -> "khac nhieu" (DO_LAN la quy uoc tam,
+// CHUA hieu chinh: can thu voi cac lan co tinh ky sai).
+export const NGUONG_B = {
+	tayTrai: 0.5522,
+	tayPhai: 0.5667,
+	canhTay: 0.0678,
+	dau: 0.1261,
+	giua: 0.1576,
+	cuoi: 0.1444,
+	DO_LAN: 1.5
+} as const;

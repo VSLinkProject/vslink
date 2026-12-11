@@ -8,6 +8,7 @@
 	cung mau nen. Khung bam dung ti le video de phan tram khop goc that, khong bi vien den.
 -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import VideoOff from '@lucide/svelte/icons/video-off';
@@ -25,7 +26,8 @@
 		i = undefined,
 		canhBao = null,
 		guongMacDinh = false,
-		anTen = false
+		anTen = false,
+		tamDung = false
 	}: {
 		ds: VideoMau[];
 		tu: string;
@@ -35,9 +37,14 @@
 		guongMacDinh?: boolean;
 		/** che ten tu in san tren video (dung cho cau hoi doan nghia) */
 		anTen?: boolean;
+		/** true khi nguoi dung dang ky / dang cham: tu dung video mau cho camera chay muot hon
+		 *  (do 11/12/2026: video mau dang phat lam camera trang Hoc tut tu ~13 xuong ~8-9 hinh/giay).
+		 *  Khong tu phat lai: nguoi dung bam "Xem lai video mau". */
+		tamDung?: boolean;
 	} = $props();
 
 	const TOC_DO = [0.5, 0.75, 1];
+	let daTuDung = $state(false);
 	let video: HTMLVideoElement | undefined = $state();
 	let tocDo = $state(1);
 	// svelte-ignore state_referenced_locally
@@ -88,6 +95,30 @@
 	$effect(() => {
 		if (video) video.playbackRate = tocDo;
 	});
+
+	$effect(() => {
+		if (!tamDung) return;
+		untrack(() => {
+			if (video && !video.paused) {
+				video.pause();
+				daTuDung = true;
+			}
+			if (laKhung && !dungKhung) {
+				dungKhung = true;
+				daTuDung = true;
+			}
+		});
+	});
+	// doi tu / doi video -> bo trang thai tu dung
+	$effect(() => {
+		void src;
+		daTuDung = false;
+	});
+	function phatLai() {
+		daTuDung = false;
+		if (video) void video.play();
+		dungKhung = false;
+	}
 
 	function daCoKichThuoc() {
 		if (!video) return;
@@ -160,6 +191,11 @@
 				<div class="dang-tai" aria-hidden="true"><span></span></div>
 			{/if}
 		{/if}
+		{#if daTuDung}
+			<button class="phat-lai" onclick={phatLai}>
+				<Play size={16} /> {tt('Xem lại video mẫu', 'Replay sample')}
+			</button>
+		{/if}
 	</div>
 
 	{#if hienTai || laKhung}
@@ -214,6 +250,24 @@
 </div>
 
 <style>
+	.phat-lai {
+		position: absolute;
+		left: 50%;
+		bottom: 10px;
+		transform: translateX(-50%);
+		z-index: 3;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 6px 12px;
+		border: 0;
+		border-radius: 999px;
+		background: rgba(15, 28, 46, 0.85);
+		color: #fff;
+		font: inherit;
+		font-size: 0.85rem;
+		cursor: pointer;
+	}
 	.video-mau {
 		margin: 0;
 	}

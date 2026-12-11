@@ -1,12 +1,8 @@
-// Am thanh cho trang Hoc: nguoi ky dung xa man hinh van biet ket qua.
+// Am bao cho trang Hoc: nguoi ky dung xa man hinh van biet ket qua (khong doc thanh tieng:
+// giong doc co san tren may nghe kem va Windows khong co giong Viet -> da bo, 11/12/2026).
 //  1) Am bao kieu tro choi: tep static/am-thanh/{dung,gan-dung,chua-dung}.mp3 (nhom chon,
 //     da cat ngan + chinh am luong). Phat bang Web Audio (on dinh tren Safari/iOS sau khi
 //     mo khoa). Chua nap duoc tep -> tu tao tieng "ting"/"bup" thay the.
-//  2) Doc loi nhan xet cua Meo bang giong doc CO SAN tren may (speechSynthesis).
-//     iPad co giong tieng Viet (Linh). Windows + Chrome mac dinh KHONG co: cai them
-//     Settings -> Time & language -> Speech -> Add voices -> Tieng Viet (Microsoft An).
-//     - Safari co the chan doc tu dong (doc xay ra sau khi cho AI tra loi, khong ngay
-//       sau mot lan cham) -> luon co nut "Nghe loi Meo" de bam doc lai.
 // Bat / tat nho trong localStorage.
 import type { MucDo } from './danh-gia';
 import { DUONG_DAN } from './duong-dan';
@@ -22,35 +18,18 @@ function docCaiDat(): boolean {
 	}
 }
 
-function chonGiong(ma: 'vi' | 'en'): SpeechSynthesisVoice | null {
-	const g = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(ma));
-	return g.find((v) => v.localService && v.default) ?? g.find((v) => v.localService) ?? g[0] ?? null;
-}
-
 class AmThanh {
 	bat = $state(true);
-	/** may co giong doc tieng Viet / tieng Anh khong */
-	coGiongVi = $state(false);
-	coGiongEn = $state(false);
 	private ctx: AudioContext | null = null;
 	private dem: Partial<Record<MucDo, AudioBuffer>> = {};
 	private tho: Partial<Record<MucDo, ArrayBuffer>> = {};
 	private daKhoiTao = false;
-	private cauCuoi: { cau: string; en: boolean } | null = null;
 
 	/** Goi mot lan khi trang Hoc mo (tren trinh duyet). */
 	khoiTao() {
 		if (this.daKhoiTao || typeof window === 'undefined') return;
 		this.daKhoiTao = true;
 		this.bat = docCaiDat();
-		if ('speechSynthesis' in window) {
-			const capNhat = () => {
-				this.coGiongVi = !!chonGiong('vi');
-				this.coGiongEn = !!chonGiong('en');
-			};
-			capNhat();
-			speechSynthesis.addEventListener?.('voiceschanged', capNhat);
-		}
 		// tai truoc 3 tep (~70 KB), giai ma sau khi co AudioContext
 		for (const m of Object.keys(TEP) as MucDo[]) {
 			fetch(`${DUONG_DAN.amThanh}/${TEP[m]}`)
@@ -85,10 +64,9 @@ class AmThanh {
 		} catch {
 			/* bo qua */
 		}
-		if (!this.bat) this.dung();
 	}
 
-	/** Safari/iOS: AudioContext va giong doc chi chay sau mot thao tac cua nguoi dung. */
+	/** Safari/iOS: AudioContext chi chay sau mot thao tac cua nguoi dung. */
 	private moKhoa() {
 		try {
 			this.ctx ??= new AudioContext();
@@ -96,11 +74,6 @@ class AmThanh {
 			this.giaiMa();
 		} catch {
 			/* trinh duyet khong co Web Audio */
-		}
-		if ('speechSynthesis' in window) {
-			const u = new SpeechSynthesisUtterance(' ');
-			u.volume = 0;
-			speechSynthesis.speak(u);
 		}
 	}
 
@@ -146,33 +119,6 @@ class AmThanh {
 		else not(220, 110, t, 0.28);
 	}
 
-	/** Doc mot cau bang giong cua ngon ngu giao dien. Khong co giong do -> khong doc. */
-	doc(cau: string, en = false) {
-		this.cauCuoi = { cau, en };
-		if (!this.bat || !cau.trim() || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-		const g = chonGiong(en ? 'en' : 'vi');
-		if (!g) return;
-		speechSynthesis.cancel();
-		const u = new SpeechSynthesisUtterance(cau.replace(/[*_#`>]/g, ''));
-		u.voice = g;
-		u.lang = g.lang;
-		speechSynthesis.speak(u);
-	}
-
-	/** Nut "Nghe loi Meo": doc lai ngay trong lan bam (Safari cho phep). */
-	docLai() {
-		if (this.cauCuoi) this.doc(this.cauCuoi.cau, this.cauCuoi.en);
-	}
-
-	/** Co doc duoc gi khong (de hien nut nghe lai). */
-	docDuoc(en: boolean) {
-		return en ? this.coGiongEn : this.coGiongVi;
-	}
-
-	/** Dung doc (nguoi dung ky lan moi, doi tu, roi trang). */
-	dung() {
-		if (typeof window !== 'undefined' && 'speechSynthesis' in window) speechSynthesis.cancel();
-	}
 }
 
 export const amThanh = new AmThanh();

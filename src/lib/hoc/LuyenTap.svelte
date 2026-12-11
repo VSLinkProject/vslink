@@ -24,6 +24,9 @@
 	import { HOP_CAO_NHAT, HOP_THUOC, KHOANG_ON, tienDo } from '$lib/kho/tien-do.svelte';
 	import { hoiMeo, type LoiMeo } from '$lib/meo/hoi-meo';
 	import { amThanh } from '$lib/loi/am-thanh.svelte';
+	import { napKhungMau, type KhungMau } from '$lib/loi/khung-mau';
+	import SoSanhSongSong from '$lib/thanh-phan/SoSanhSongSong.svelte';
+	import Columns2 from '@lucide/svelte/icons/columns-2';
 	import Volume2 from '@lucide/svelte/icons/volume-2';
 	import VolumeX from '@lucide/svelte/icons/volume-x';
 	import { tamTrangTuMucDo, type TamTrang } from '$lib/meo/loi-meo';
@@ -45,7 +48,7 @@
 	const video = $derived(videoCua(tepVideo, tu));
 
 	/** dangPhanTich: da co dung/sai (ban goc), dang cho 6 ban che bot de xet tung bo phan */
-	type KetQua = { id: number; duKien: DuKien; top: DuDoan[]; loiMeo: LoiMeo | null; dangPhanTich: boolean };
+	type KetQua = { id: number; duKien: DuKien; top: DuDoan[]; loiMeo: LoiMeo | null; dangPhanTich: boolean; goc60: Float32Array; giay: number };
 	let ketQua = $state<KetQua | null>(null);
 	let thongBao = $state<string | null>(null);
 	let loiCham = $state<string | null>(null);
@@ -54,15 +57,28 @@
 	let hopGoc: number | null = null;
 	let dem = 0;
 
+	// W8: khung xuong mau cua tu dang hoc (null = tu chua co mau da kiem chung)
+	let khungMauTu = $state<KhungMau | null>(null);
+	let moSoSanh = $state(false);
+	$effect(() => {
+		void ketQua?.id; // lan ky moi -> dong bang so sanh
+		moSoSanh = false;
+	});
+	$effect(() => {
+		const i = tu.i;
+		khungMauTu = null;
+		napKhungMau(i).then((k) => {
+			if (tu.i === i) khungMauTu = k;
+		});
+	});
+
 	// Am bao + doc loi Meo (W2). Roi trang -> dung doc.
 	$effect(() => {
 		amThanh.khoiTao();
-		return () => amThanh.dung();
 	});
 
 	async function cham(khung: KhungVao[], thoiLuong: number) {
 		const id = ++dem;
-		amThanh.dung(); // lan ky moi: ngung doc loi cua lan truoc
 		const muc = tu;
 		const kp = khung.map((k) => k.kp);
 		const baoLoi = (e: unknown) => {
@@ -84,7 +100,7 @@
 		// muc do / tu doan / top 5 chi dung ban goc -> chep p0 cho du 7 ban de dung lai danhGia
 		const tam = new Float32Array(7 * p0.length);
 		for (let b = 0; b < 7; b++) tam.set(p0, b * p0.length);
-		ketQua = { id, duKien: danhGia(tam, muc.i, NHAN, chatLuong), top: topK(p0, NHAN, 5), loiMeo: null, dangPhanTich: true };
+		ketQua = { id, duKien: danhGia(tam, muc.i, NHAN, chatLuong), top: topK(p0, NHAN, 5), loiMeo: null, dangPhanTich: true, goc60: lo7.slice(0, moi), giay: thoiLuong };
 		thongBao = null;
 		loiCham = null;
 		amThanh.phatAmBao(ketQua.duKien.mucDo); // nguoi dung xa man hinh: nghe "ting" / "bup" ngay
@@ -103,7 +119,7 @@
 		probs.set(p0);
 		probs.set(p6, p0.length);
 		const duKien = danhGia(probs, muc.i, NHAN, chatLuong);
-		ketQua = { id, duKien, top: topK(p0, NHAN, 5), loiMeo: null, dangPhanTich: false };
+		ketQua = { id, duKien, top: topK(p0, NHAN, 5), loiMeo: null, dangPhanTich: false, goc60: lo7.slice(0, moi), giay: thoiLuong };
 		hopGoc ??= tienDo.hop(muc.i);
 		tienDo.ghi(muc.i, duKien.mucDo === 'dung', { hopGoc });
 		soLan++;
@@ -111,7 +127,6 @@
 		hoiMeo(duKien).then((l) => {
 			if (ketQua?.id !== id) return;
 			ketQua.loiMeo = l;
-			amThanh.doc(l.cau, laEn()); // may khong co giong dung ngon ngu -> khong doc
 		});
 	}
 
@@ -130,7 +145,6 @@
 		void tu.i;
 		untrack(() => {
 			dem++;
-			amThanh.dung();
 			ketQua = null;
 			thongBao = null;
 			loiCham = null;
@@ -208,7 +222,7 @@
 	<div class="luoi">
 		<section class="the o-mau" aria-label={t('Video mẫu', 'Sample video')}>
 			<h2 class="tieu-de-nho">1 · {t('Xem mẫu', 'Watch the sample')}</h2>
-			<VideoMau ds={video.ds} tu={tu.tu} i={tu.i} canhBao={video.canhBao} />
+			<VideoMau ds={video.ds} tu={tu.tu} i={tu.i} canhBao={video.canhBao} tamDung={phien.pha === 'dang-ky' || phien.pha === 'dang-cham'} />
 		</section>
 
 		<section class="the o-cam" aria-label={t('Camera của bạn', 'Your camera')}>
@@ -237,11 +251,7 @@
 					class:tat={!amThanh.bat}
 					onclick={() => amThanh.doiBat()}
 					aria-pressed={amThanh.bat}
-					title={!amThanh.bat
-						? t('Đang tắt âm thanh', 'Sound off')
-						: (laEn() ? amThanh.coGiongEn : amThanh.coGiongVi)
-							? t('Bật: âm báo + đọc lời Mèo', 'On: sound cues + reads Mèo’s feedback')
-							: t('Bật: chỉ âm báo (máy chưa có giọng đọc tiếng Việt)', 'On: sound cues only (no English voice on this device)')}
+					title={amThanh.bat ? t('Âm báo đúng / sai đang bật', 'Sound cues on') : t('Âm báo đang tắt', 'Sound cues off')}
 				>
 					{#if amThanh.bat}<Volume2 size={18} />{:else}<VolumeX size={18} />{/if}
 					<span>{amThanh.bat ? t('Âm thanh', 'Sound') : t('Tắt tiếng', 'Muted')}</span>
@@ -260,9 +270,6 @@
 					{/if}
 				</div>
 				<BongMeo {tamTrang} dangNghi={!ketQua.loiMeo} cau={ketQua.loiMeo?.cau ?? ''} nguon={ketQua.loiMeo?.nguon ?? null} />
-				{#if ketQua.loiMeo && amThanh.bat && amThanh.docDuoc(laEn())}
-					<button class="nut-loa nghe-lai" onclick={() => amThanh.docLai()}><Volume2 size={18} /> {t('Nghe lời Mèo', 'Hear Mèo')}</button>
-				{/if}
 				{#if thongBao}<p class="canh-bao">{thongBao}</p>{/if}
 				{#if goiY}<p class="canh-bao">{goiY}</p>{/if}
 				{#if banGhi}
@@ -276,10 +283,20 @@
 				{/if}
 				<div class="nut-ds">
 					<button class="nut phu" onclick={thuLai}><RotateCcw size={18} /> {t('Thử lại', 'Try again')}</button>
+					{#if khungMauTu && !ketQua.dangPhanTich}
+						<button class="nut phu" aria-expanded={moSoSanh} onclick={() => (moSoSanh = !moSoSanh)}>
+							<Columns2 size={18} /> {moSoSanh ? t('Ẩn so sánh', 'Hide comparison') : t('Xem lại: bạn và mẫu', 'Replay: you vs reference')}
+						</button>
+					{/if}
 					<button class="nut" onclick={() => goto(`${base}/hoc/?tu=${tuKeTiep()}${hauTo}`)}>
 						{t('Từ tiếp theo', 'Next word')} <SkipForward size={18} />
 					</button>
 				</div>
+				{#if moSoSanh && khungMauTu && !ketQua.dangPhanTich}
+					{#key ketQua.id}
+						<SoSanhSongSong cuaMinh={ketQua.goc60} giayMinh={ketQua.giay} mau={khungMauTu} duKien={d} />
+					{/key}
+				{/if}
 
 				<details class="chi-tiet" open>
 					<summary>{t('Mèo nhìn thấy gì?', 'What did Mèo see?')}</summary>
@@ -464,9 +481,6 @@
 		font: inherit;
 		font-size: 0.85rem;
 		cursor: pointer;
-	}
-	.nghe-lai {
-		margin-top: 8px;
 	}
 	.nut-loa.tat {
 		opacity: 0.6;
