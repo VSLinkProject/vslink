@@ -41,7 +41,8 @@
 	napVideoMau().then((t) => (tepVideo = t));
 	const video = $derived(videoCua(tepVideo, tu));
 
-	type KetQua = { id: number; duKien: DuKien; top: DuDoan[]; loiMeo: LoiMeo | null };
+	/** dangPhanTich: da co dung/sai (ban goc), dang cho 6 ban che bot de xet tung bo phan */
+	type KetQua = { id: number; duKien: DuKien; top: DuDoan[]; loiMeo: LoiMeo | null; dangPhanTich: boolean };
 	let ketQua = $state<KetQua | null>(null);
 	let thongBao = $state<string | null>(null);
 	let loiCham = $state<string | null>(null);
@@ -54,19 +55,44 @@
 		const id = ++dem;
 		const muc = tu;
 		const kp = khung.map((k) => k.kp);
-		let probs: Float32Array;
-		try {
-			probs = await chayMoHinh(taoBatchCheBot(noiSuy(khung)));
-		} catch (e) {
+		const baoLoi = (e: unknown) => {
 			console.error(e);
 			loiCham = t('Mèo chưa sẵn sàng nhận dạng, có thể do mạng yếu khi tải lần đầu. Tải lại trang rồi thử nhé.', 'Mèo isn’t ready to recognize signs yet, maybe the network was slow on first load. Reload the page and try again.');
+		};
+		const chatLuong = doChatLuong(kp, thoiLuong);
+		const lo7 = taoBatchCheBot(noiSuy(khung));
+		const moi = lo7.length / 7;
+		// 1) Ban goc truoc (~28 ms) -> bao dung/sai ngay. Chay ca lo 7 mat ~187 ms (do 9/12/2026).
+		let p0: Float32Array;
+		try {
+			p0 = await chayMoHinh(lo7.slice(0, moi));
+		} catch (e) {
+			baoLoi(e);
 			return;
 		}
 		if (id !== dem || muc.i !== tu.i) return; // da doi tu trong luc cham
-		const duKien = danhGia(probs, muc.i, NHAN, doChatLuong(kp, thoiLuong));
-		ketQua = { id, duKien, top: topK(probs, NHAN, 5), loiMeo: null };
+		// muc do / tu doan / top 5 chi dung ban goc -> chep p0 cho du 7 ban de dung lai danhGia
+		const tam = new Float32Array(7 * p0.length);
+		for (let b = 0; b < 7; b++) tam.set(p0, b * p0.length);
+		ketQua = { id, duKien: danhGia(tam, muc.i, NHAN, chatLuong), top: topK(p0, NHAN, 5), loiMeo: null, dangPhanTich: true };
 		thongBao = null;
 		loiCham = null;
+		// cho trinh duyet VE ket qua truoc khi ONNX chiem luong chinh ~160 ms
+		await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+		// 2) Sau ban che bot -> xet tung bo phan, giai doan
+		let p6: Float32Array;
+		try {
+			p6 = await chayMoHinh(lo7.slice(moi));
+		} catch (e) {
+			baoLoi(e);
+			return;
+		}
+		if (id !== dem || muc.i !== tu.i) return;
+		const probs = new Float32Array(7 * p0.length);
+		probs.set(p0);
+		probs.set(p6, p0.length);
+		const duKien = danhGia(probs, muc.i, NHAN, chatLuong);
+		ketQua = { id, duKien, top: topK(p0, NHAN, 5), loiMeo: null, dangPhanTich: false };
 		hopGoc ??= tienDo.hop(muc.i);
 		tienDo.ghi(muc.i, duKien.mucDo === 'dung', { hopGoc });
 		soLan++;
@@ -231,7 +257,7 @@
 						</div>
 						<div>
 							<h3>{t('Phần nào khác mẫu?', 'Which part differs from the sample?')}</h3>
-							<BoPhan duKien={d} />
+							{#if ketQua.dangPhanTich}<p class="dang-phan-tich">{t('Đang xem từng bộ phận…', 'Checking each part…')}</p>{:else}<BoPhan duKien={d} />{/if}
 						</div>
 					</div>
 				</details>

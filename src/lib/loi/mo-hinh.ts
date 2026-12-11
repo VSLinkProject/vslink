@@ -1,5 +1,5 @@
 // Chay mo hinh VSL400 (ONNX) ngay tren trinh duyet bang ONNX Runtime Web (WebAssembly).
-// Mo hinh nho (3,5 trieu tham so, ~4 ms/video tren CPU) nen khong can WebGPU.
+// Mo hinh nho (3,5 trieu tham so, ~28 ms/lan tren trinh duyet, WASM 1 luong — do 9/12/2026) nen khong can WebGPU.
 // Chuan hoa SPOTER nam SAN trong tep .onnx: chi can dua toa do tho [B, 60, 75, 2].
 import type { InferenceSession } from 'onnxruntime-web';
 import { DUONG_DAN } from './duong-dan';

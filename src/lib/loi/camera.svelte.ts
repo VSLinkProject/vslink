@@ -10,7 +10,7 @@ import { docTinHieu, khungTuHolistic, type KetQuaHolistic, type Khung, type TinH
 import { ketQuaTuKhung, khungKichBan } from './gia-lap';
 import { CAT_DOAN } from './hang-so';
 import { napMoHinh } from './mo-hinh';
-import { napHolistic, thoiDiemTang } from './nhan-dang';
+import { delegateHolistic, napHolistic, thoiDiemTang } from './nhan-dang';
 import { ButVe, docKieuVe, luuKieuVe, type KieuVe } from './ve';
 import { t } from '$lib/ngon-ngu.svelte';
 
@@ -40,6 +40,8 @@ export class PhienCamera {
 	tinHieu = $state<TinHieu | null>(null);
 	pha = $state<PhaCatDoan>('cho');
 	fps = $state(0);
+	/** GPU hay CPU MediaPipe dang dung — CPU cham ~2,5 lan (do 9/12/2026). */
+	delegate = $state<'GPU' | 'CPU' | null>(null);
 	/** giay tu luc bat dau ky (de ve vong tien trinh) */
 	thoiGianKy = $state(0);
 	giaLap = $state(false);
@@ -117,6 +119,7 @@ export class PhienCamera {
 		let may: HolisticLandmarker;
 		try {
 			may = await holistic;
+			this.delegate = delegateHolistic();
 		} catch {
 			this.dung();
 			this.trangThai = 'loi';

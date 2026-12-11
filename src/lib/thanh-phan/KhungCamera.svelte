@@ -104,7 +104,7 @@
 	<span class:bat={th?.coTayTrai} class="trai"><i></i>{t('Tay trái', 'Left hand')}</span>
 	<span class:bat={th?.coTayPhai} class="phai"><i></i>{t('Tay phải', 'Right hand')}</span>
 	<span class:bat={th?.tayNang}><i></i>{t('Tay đang giơ', 'Hands up')}</span>
-	{#if dangChay}<span class="fps">{Math.round(phien.fps)} {t('hình/giây', 'fps')}</span>{/if}
+	{#if dangChay}<span class="fps" class:cpu={phien.delegate === 'CPU'} title={phien.delegate === 'CPU' ? t('Đang chạy bằng CPU (chậm). Thử Chrome/Edge và bật tăng tốc phần cứng.', 'Running on CPU (slow). Try Chrome/Edge with hardware acceleration on.') : undefined}>{#if phien.delegate}{`${phien.delegate} · `}{/if}{Math.round(phien.fps)} {t('hình/giây', 'fps')}</span>{/if}
 </div>
 <div class="kieu-ve" role="group" aria-label={t('Nét vẽ khớp trên camera (chỉ để nhìn, Mèo vẫn nhận dạng bình thường)', 'Skeleton overlay (display only, recognition is unchanged)')}>
 	<span>{t('Nét vẽ khớp', 'Skeleton')}</span>
@@ -314,6 +314,9 @@
 	.den .fps {
 		margin-left: auto;
 		font-variant-numeric: tabular-nums;
+	}
+	.den .fps.cpu {
+		color: #ff6b6b;
 	}
 	.kieu-ve {
 		display: flex;

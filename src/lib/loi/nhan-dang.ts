@@ -8,6 +8,9 @@ import type { HolisticLandmarker } from '@mediapipe/tasks-vision';
 import { DUONG_DAN } from './duong-dan';
 
 let mayHua: Promise<HolisticLandmarker> | null = null;
+let delegateDung: 'GPU' | 'CPU' | null = null;
+/** GPU hay CPU dang dung (null neu chua nap xong). */
+export const delegateHolistic = () => delegateDung;
 let tCuoi = 0;
 
 async function coTep(url: string): Promise<boolean> {
@@ -33,10 +36,23 @@ export function napHolistic(): Promise<HolisticLandmarker> {
 			for (const modelAssetPath of nguon) {
 				for (const delegate of ['GPU', 'CPU'] as const) {
 					try {
-						return await HolisticLandmarker.createFromOptions(fileset, {
+						const may = await HolisticLandmarker.createFromOptions(fileset, {
 							baseOptions: { modelAssetPath, delegate },
 							runningMode: 'VIDEO'
 						});
+						delegateDung = delegate;
+						// Khoi dong truoc: lan dau GPU mat ~12,8 s o khung dau tien (do 9/12/2026).
+						// Chay thu 1 khung den luc con dang nap, de khung camera dau khong bi dung.
+						const c = document.createElement('canvas');
+						c.width = 1280;
+						c.height = 720;
+						c.getContext('2d')?.fillRect(0, 0, 1280, 720);
+						try {
+							may.detectForVideo(c, thoiDiemTang());
+						} catch {
+							/* bo qua: khoi dong that bai thi khung dau cham hon, khong sao */
+						}
+						return may;
 					} catch (e) {
 						loi = e;
 					}
