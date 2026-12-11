@@ -23,7 +23,7 @@ export const CAT_DOAN = {
 	giayToiDa: 6.0, // tran an toan
 	giayNghi: 0.8, // nghi sau khi cham
 	giayDemTruoc: 0.25, // giu san truoc luc kich hoat (may chi biet da bat dau khi da thay dong)
-	giayDuoi: 0.1, // chua lai sau cu dong cuoi cung
+	giayDuoi: 0.25, // chua lai sau cu dong cuoi cung. 0,1 -> 0,25 (11/12/2026): cac khung nay da co san luc may biet ky xong, nguoi dung khong cho them; +0,7 diem (FPS 30) / +1,1 (FPS 25) tren test VSL400 cat kieu web (W3b)
 	khungToiThieu: 5,
 	fpsCanhBao: 6 // duoi muc nay: bao may cham, goi y tai video len
 } as const;
