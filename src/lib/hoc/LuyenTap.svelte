@@ -23,6 +23,9 @@
 	import { NHAN, TEN_CHU_DE, TU_VUNG, tuTheoChuDe, type Tu } from '$lib/loi/tu-vung';
 	import { HOP_CAO_NHAT, HOP_THUOC, KHOANG_ON, tienDo } from '$lib/kho/tien-do.svelte';
 	import { hoiMeo, type LoiMeo } from '$lib/meo/hoi-meo';
+	import { amThanh } from '$lib/loi/am-thanh.svelte';
+	import Volume2 from '@lucide/svelte/icons/volume-2';
+	import VolumeX from '@lucide/svelte/icons/volume-x';
 	import { tamTrangTuMucDo, type TamTrang } from '$lib/meo/loi-meo';
 	import { t, laEn, nghiaTu, tenChuDe } from '$lib/ngon-ngu.svelte';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
@@ -51,8 +54,15 @@
 	let hopGoc: number | null = null;
 	let dem = 0;
 
+	// Am bao + doc loi Meo (W2). Roi trang -> dung doc.
+	$effect(() => {
+		amThanh.khoiTao();
+		return () => amThanh.dung();
+	});
+
 	async function cham(khung: KhungVao[], thoiLuong: number) {
 		const id = ++dem;
+		amThanh.dung(); // lan ky moi: ngung doc loi cua lan truoc
 		const muc = tu;
 		const kp = khung.map((k) => k.kp);
 		const baoLoi = (e: unknown) => {
@@ -77,6 +87,7 @@
 		ketQua = { id, duKien: danhGia(tam, muc.i, NHAN, chatLuong), top: topK(p0, NHAN, 5), loiMeo: null, dangPhanTich: true };
 		thongBao = null;
 		loiCham = null;
+		amThanh.phatAmBao(ketQua.duKien.mucDo); // nguoi dung xa man hinh: nghe "ting" / "bup" ngay
 		// cho trinh duyet VE ket qua truoc khi ONNX chiem luong chinh ~160 ms
 		await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 		// 2) Sau ban che bot -> xet tung bo phan, giai doan
@@ -98,7 +109,9 @@
 		soLan++;
 		// Meo noi sau (AI co the mat vai giay) — camera khong phai cho
 		hoiMeo(duKien).then((l) => {
-			if (ketQua?.id === id) ketQua.loiMeo = l;
+			if (ketQua?.id !== id) return;
+			ketQua.loiMeo = l;
+			amThanh.doc(l.cau, laEn()); // may khong co giong dung ngon ngu -> khong doc
 		});
 	}
 
@@ -117,6 +130,7 @@
 		void tu.i;
 		untrack(() => {
 			dem++;
+			amThanh.dung();
 			ketQua = null;
 			thongBao = null;
 			loiCham = null;
@@ -216,7 +230,23 @@
 		</section>
 
 		<section class="the o-kq" aria-live="polite" data-testid="ket-qua-hoc">
-			<h2 class="tieu-de-nho">3 · {t('Mèo nhận xét', 'Mèo’s feedback')}</h2>
+			<div class="tieu-de-hang">
+				<h2 class="tieu-de-nho">3 · {t('Mèo nhận xét', 'Mèo’s feedback')}</h2>
+				<button
+					class="nut-loa"
+					class:tat={!amThanh.bat}
+					onclick={() => amThanh.doiBat()}
+					aria-pressed={amThanh.bat}
+					title={!amThanh.bat
+						? t('Đang tắt âm thanh', 'Sound off')
+						: (laEn() ? amThanh.coGiongEn : amThanh.coGiongVi)
+							? t('Bật: âm báo + đọc lời Mèo', 'On: sound cues + reads Mèo’s feedback')
+							: t('Bật: chỉ âm báo (máy chưa có giọng đọc tiếng Việt)', 'On: sound cues only (no English voice on this device)')}
+				>
+					{#if amThanh.bat}<Volume2 size={18} />{:else}<VolumeX size={18} />{/if}
+					<span>{amThanh.bat ? t('Âm thanh', 'Sound') : t('Tắt tiếng', 'Muted')}</span>
+				</button>
+			</div>
 			{#if loiCham}
 				<BongMeo tamTrang="boi-roi" cau={loiCham} />
 			{:else if ketQua && d}
@@ -230,6 +260,9 @@
 					{/if}
 				</div>
 				<BongMeo {tamTrang} dangNghi={!ketQua.loiMeo} cau={ketQua.loiMeo?.cau ?? ''} nguon={ketQua.loiMeo?.nguon ?? null} />
+				{#if ketQua.loiMeo && amThanh.bat && amThanh.docDuoc(laEn())}
+					<button class="nut-loa nghe-lai" onclick={() => amThanh.docLai()}><Volume2 size={18} /> {t('Nghe lời Mèo', 'Hear Mèo')}</button>
+				{/if}
 				{#if thongBao}<p class="canh-bao">{thongBao}</p>{/if}
 				{#if goiY}<p class="canh-bao">{goiY}</p>{/if}
 				{#if banGhi}
@@ -412,6 +445,31 @@
 	}
 	.o-kq .tieu-de-nho {
 		margin: 0;
+	}
+	.tieu-de-hang {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+	}
+	.nut-loa {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 4px 10px;
+		border-radius: 999px;
+		border: 1px solid var(--vien, currentColor);
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		font-size: 0.85rem;
+		cursor: pointer;
+	}
+	.nghe-lai {
+		margin-top: 8px;
+	}
+	.nut-loa.tat {
+		opacity: 0.6;
 	}
 	.gia-lap {
 		margin: 0 0 12px;
