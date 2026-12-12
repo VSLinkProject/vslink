@@ -19,6 +19,10 @@ export const CAT_DOAN = {
 	giayHa: 0.2, // tay ha bao lau thi het ky hieu
 	giayMat: 0.6, // mat dau nguoi bao lau thi cat doan
 	giayToiThieu: 0.45, // doan ngan hon: bo
+	// Cong chat luong W4 (12/12/2026): CA DOAN (tinh ca dem truoc + duoi) ngan hon muc nay -> bo, bao ky lai.
+	// Test VSL400 cat kieu web (9.227 video): doan < 0,8 s chiem 0,8% va mo hinh chi dung 49%
+	// (doan >= 0,8 s: 88%). 0,8-1,0 s dung 72% -> khong chan (chan 4,2% de doi lay +1 diem la qua tay).
+	giayDoanToiThieu: 0.8,
 	giayDong: 0.35, // trong doan phai co ngan nay giay cu dong that
 	giayToiDa: 6.0, // tran an toan
 	giayNghi: 0.8, // nghi sau khi cham

@@ -32,7 +32,7 @@ export class CatDoan {
 	/** toc do tay moi nhat, be-ngang-vai / giay (de hien len giao dien) */
 	tocDo = 0;
 
-	private cauHinh: typeof CAT_DOAN;
+	private cauHinh: Record<keyof typeof CAT_DOAN, number>;
 	private demTruoc: KhungVao[] = [];
 	private doan: KhungVao[] = [];
 	private lichSu: Moc[] = [];
@@ -46,7 +46,7 @@ export class CatDoan {
 	private tNghiDen = 0;
 	private tTruoc: number | null = null;
 
-	constructor(cauHinh: Partial<typeof CAT_DOAN> = {}) {
+	constructor(cauHinh: Partial<Record<keyof typeof CAT_DOAN, number>> = {}) {
 		this.cauHinh = { ...CAT_DOAN, ...cauHinh };
 	}
 
@@ -155,7 +155,7 @@ export class CatDoan {
 		const thoiLuong = khung.length ? khung[khung.length - 1].t - khung[0].t : 0;
 		// "qua ngan" do tu luc kich hoat, khong tinh phan dem truoc
 		const thoiLuongKy = khung.length ? khung[khung.length - 1].t - this.tKichHoat : 0;
-		if (thoiLuongKy < c.giayToiThieu || khung.length < c.khungToiThieu) {
+		if (thoiLuongKy < c.giayToiThieu || thoiLuong < c.giayDoanToiThieu || khung.length < c.khungToiThieu) {
 			this.pha = 'cho';
 			return { loai: 'bo', lyDo: 'qua-ngan', thoiLuong };
 		}

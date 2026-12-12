@@ -99,6 +99,14 @@ describe('cat doan', () => {
 		const b = chay([nghi, ky(1.5), haTay], 30).suKien.find((s) => s.loai === 'doan') as { thoiLuong: number };
 		expect(Math.abs(a.thoiLuong - b.thoiLuong)).toBeLessThan(0.25);
 	});
+	it('cong chat luong W4: ca doan < giayDoanToiThieu -> bo, du da qua cac luat cu', () => {
+		// tat cac luat cu de chi con luat W4 quyet dinh
+		const cu = { giayToiThieu: 0, giayDong: 0, khungToiThieu: 1 };
+		const bo = chay([nghi, ky(0.4), haTay], 30, new CatDoan({ ...cu, giayDoanToiThieu: 2 })).suKien.at(-1);
+		expect(bo).toMatchObject({ loai: 'bo', lyDo: 'qua-ngan' });
+		const giu = chay([nghi, ky(0.4), haTay], 30, new CatDoan({ ...cu, giayDoanToiThieu: 0.5 })).suKien.at(-1);
+		expect(giu).toMatchObject({ loai: 'doan' });
+	});
 	it('ky qua ngan -> bo, bao ly do', () => {
 		const { suKien } = chay([nghi, ky(0.2), haTay], 30);
 		expect(suKien.at(-1)).toMatchObject({ loai: 'bo', lyDo: 'qua-ngan' });
