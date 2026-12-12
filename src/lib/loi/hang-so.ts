@@ -41,16 +41,28 @@ export const DANH_GIA = {
 	tayVangNhieu: 0.4 // mat dau tay tren 40 % so khung -> canh bao ghi hinh
 } as const;
 
-// W8 cach B (so-sanh-b.ts): khoang cach khung xuong minh <-> mau. Nguong = p90 tren cac lan
-// mo hinh nhan DUNG o test VSL400 (notebook W8, 11/12/2026, 9.086 video).
-// vuot nguong -> "hoi khac"; vuot DO_LAN x nguong -> "khac nhieu" (DO_LAN la quy uoc tam,
-// CHUA hieu chinh: can thu voi cac lan co tinh ky sai).
+// W8 cach B (so-sanh-b.ts): khoang cach khung xuong minh <-> mau, chia cho p90 cua cac lan
+// mo hinh nhan DUNG o test VSL400 (notebook W8, 11/12/2026, 9.086 video) -> "ti so".
 export const NGUONG_B = {
 	tayTrai: 0.5522,
 	tayPhai: 0.5667,
 	canhTay: 0.0678,
 	dau: 0.1261,
 	giua: 0.1576,
-	cuoi: 0.1444,
-	DO_LAN: 1.5
+	cuoi: 0.1444
 } as const;
+
+// Muc to mau theo ti so B — hieu chinh 12/12/2026 tren 93 lan ky co nhan (1 nguoi, 5 tu,
+// trang /kiem-tra/hieu-chinh): 24 dung, 9 sai tay trai, 14 sai tay phai, 19 sai vi tri,
+// 10 sai chuyen dong, 17 tu khac. Chon de lan ky dung gan nhu khong bi to:
+//   canhTay: AUC 0,96 (sai vi tri) · vang > 1,2 (dung 4%, bat 89%) · do > 1,6 (dung 0%, bat 63%)
+//   giua:    AUC 0,98 (sai chuyen dong) · vang > 1,1 (dung 0%, bat 80%) · do > 1,4
+//   cuoi:    AUC 0,86 · vang > 1,3 (dung 0%, bat 40%) · do > 1,6
+// KHONG dung B cho: tayTrai / tayPhai (ti so lan sai van < 1,1 -> chi dung A),
+//                   dau (lan ky dung cung hay > 1,5: 37% -> chi dung A).
+// Han che: nguong chon tren chinh du lieu nay (1 nguoi) -> can kiem lai o thuc nghiem B.
+export const MUC_B: Partial<Record<keyof typeof NGUONG_B, { vang: number; do: number }>> = {
+	canhTay: { vang: 1.2, do: 1.6 },
+	giua: { vang: 1.1, do: 1.4 },
+	cuoi: { vang: 1.3, do: 1.6 }
+};

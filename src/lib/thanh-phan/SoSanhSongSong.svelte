@@ -3,12 +3,11 @@
 	nhip (ca hai deu 60 khung, chia deu thoi gian) va lap lai.
 	To mau = GOP 2 phieu, phieu nao bao lech thi nghe phieu do:
 	  A = che bot cua mo hinh (danh-gia.ts)
-	  B = khoang cach khung xuong toi mau sau chuan hoa + DTW (so-sanh-b.ts), so voi NGUONG_B
-	  do = A "khac nhieu" hoac B > 1,5 x nguong · vang = A "hoi khac" hoac B > nguong
-	  xanh = A khong bao lech VA B trong muc thuong · xam = khong thay tay
+	  B = khoang cach khung xuong toi mau sau chuan hoa + DTW (so-sanh-b.ts), muc MUC_B (hang-so.ts)
+	Hieu chinh 12/12 (93 lan ky co nhan): B chi dung cho canhTay, doan giua, doan cuoi.
+	  Tay trai / tay phai: chi A (B khong tach duoc sai hinh tay). Doan dau: chi A.
+	  do = khac nhieu · vang = hoi khac · xanh = binh thuong · xam = khong thay tay · khong to = chua ro
 	  Mo hinh cham "Dung" -> khong to do (ha xuong vang) de khong mau thuan voi loi nhan xet.
-	  Ly do them B (11/12): chi dung A thi ky sai han van hien xanh (A khong ket luan duoc).
-	  Thanh thoi gian 3 doan: to theo B tung doan + doan A thay lech nhat.
 	Ca hai khung xuong dua ve cung "khung hien thi": giua hai vai o (0,5; 0,5), rong vai 0,30
 	(giong cach xuat khung mau). Mac dinh KHONG lat guong (giong du lieu); co nut soi guong.
 -->
@@ -19,7 +18,7 @@
 	import { GIAI_DOAN, type DanhGiaPhan, type DuKien, type Phan } from '$lib/loi/danh-gia';
 	import { t, laEn } from '$lib/ngon-ngu.svelte';
 	import { chuanHoa, kcB } from '$lib/loi/so-sanh-b';
-	import { NGUONG_B } from '$lib/loi/hang-so';
+	import { MUC_B, NGUONG_B } from '$lib/loi/hang-so';
 	import FlipHorizontal from '@lucide/svelte/icons/flip-horizontal-2';
 	import Pause from '@lucide/svelte/icons/pause';
 	import Play from '@lucide/svelte/icons/play';
@@ -90,30 +89,38 @@
 		};
 	});
 	const capDung = (m: Mau): Mau => (m === 'do' && duKien.mucDo === 'dung' ? 'vang' : m);
-	const mauPhan = (a: DanhGiaPhan, r: number): Mau => {
+	/** Muc theo B cho 1 tin hieu (null = khong dung B cho tin hieu nay). */
+	const mucB = (ten: keyof typeof NGUONG_B, r: number): Mau | null => {
+		const m = MUC_B[ten];
+		if (!m || !Number.isFinite(r)) return null;
+		return r > m.do ? 'do' : r > m.vang ? 'vang' : 'xanh';
+	};
+	const muc = { do: 3, vang: 2, xanh: 1, xam: 0, 'chua-ro': 0 } as const;
+	const nangHon = (a: Mau, b: Mau | null): Mau => (b && muc[b] > muc[a] ? b : a);
+	const mauPhan = (p: Phan, a: DanhGiaPhan): Mau => {
 		if (a === 'khong-thay') return 'xam';
-		if (a === 'lech-nhieu' || r > NGUONG_B.DO_LAN) return capDung('do');
-		if (a === 'hoi-lech' || r > 1) return 'vang';
-		if (Number.isFinite(r) || a === 'khop') return 'xanh';
-		return 'chua-ro';
+		let m: Mau = a === 'lech-nhieu' ? 'do' : a === 'hoi-lech' ? 'vang' : a === 'khop' ? 'xanh' : 'chua-ro';
+		const b = mucB(p, tiSo[p]);
+		if (b === 'xanh' && m === 'chua-ro') m = 'xanh'; // B thay binh thuong -> du can cu de noi "giong"
+		m = nangHon(m, b);
+		return capDung(m);
 	};
 	const mauBoPhan = $derived({
-		tayTrai: mauPhan(duKien.boPhan.tayTrai, tiSo.tayTrai),
-		tayPhai: mauPhan(duKien.boPhan.tayPhai, tiSo.tayPhai),
-		canhTay: mauPhan(duKien.boPhan.canhTay, tiSo.canhTay)
+		tayTrai: mauPhan('tayTrai', duKien.boPhan.tayTrai),
+		tayPhai: mauPhan('tayPhai', duKien.boPhan.tayPhai),
+		canhTay: mauPhan('canhTay', duKien.boPhan.canhTay)
 	} as Record<Phan, Mau>);
 	const mauGiaiDoan = $derived(
 		Object.fromEntries(
 			GIAI_DOAN.map((g) => {
-				const r = tiSo[g];
-				const m: Mau =
-					duKien.giaiDoanLechNhat === g || r > NGUONG_B.DO_LAN ? capDung('do') : r > 1 ? 'vang' : Number.isFinite(r) ? 'xanh' : 'chua-ro';
-				return [g, m];
+				let m: Mau = duKien.giaiDoanLechNhat === g ? 'do' : 'chua-ro';
+				m = nangHon(m, mucB(g, tiSo[g]));
+				return [g, capDung(m)];
 			})
 		) as Record<(typeof GIAI_DOAN)[number], Mau>
 	);
-	const soLan = (r: number) =>
-		Number.isFinite(r) ? ` · ${laEn() ? r.toFixed(1) : r.toFixed(1).replace('.', ',')}× ${t('mức thường', 'normal')}` : '';
+	const soLan = (r: number, ten: keyof typeof NGUONG_B) =>
+		MUC_B[ten] && Number.isFinite(r) ? ` · ${laEn() ? r.toFixed(1) : r.toFixed(1).replace('.', ',')}× ${t('mức thường', 'normal')}` : '';
 
 	let guong = $state(false);
 	let dung = $state(false);
@@ -239,9 +246,9 @@
 		</p>
 	{/if}
 	<ul class="chu-thich">
-		<li><i style="background:{MAU_TO[mauBoPhan.tayTrai]}"></i>{t('Tay trái', 'Left hand')}: {CHU[mauBoPhan.tayTrai]}{soLan(tiSo.tayTrai)}</li>
-		<li><i style="background:{MAU_TO[mauBoPhan.tayPhai]}"></i>{t('Tay phải', 'Right hand')}: {CHU[mauBoPhan.tayPhai]}{soLan(tiSo.tayPhai)}</li>
-		<li><i style="background:{MAU_TO[mauBoPhan.canhTay]}"></i>{t('Cánh tay', 'Arms')}: {CHU[mauBoPhan.canhTay]}{soLan(tiSo.canhTay)}</li>
+		<li><i style="background:{MAU_TO[mauBoPhan.tayTrai]}"></i>{t('Tay trái', 'Left hand')}: {CHU[mauBoPhan.tayTrai]}{soLan(tiSo.tayTrai, 'tayTrai')}</li>
+		<li><i style="background:{MAU_TO[mauBoPhan.tayPhai]}"></i>{t('Tay phải', 'Right hand')}: {CHU[mauBoPhan.tayPhai]}{soLan(tiSo.tayPhai, 'tayPhai')}</li>
+		<li><i style="background:{MAU_TO[mauBoPhan.canhTay]}"></i>{t('Cánh tay', 'Arms')}: {CHU[mauBoPhan.canhTay]}{soLan(tiSo.canhTay, 'canhTay')}</li>
 	</ul>
 
 	<div class="nut-hang">
@@ -254,8 +261,8 @@
 	</div>
 	<p class="ghi-chu">
 		{t(
-			'Màu gộp hai cách: Mèo thử che từng phần rồi chấm lại, và đo khung xương của bạn lệch mẫu bao nhiêu (so với mức của những lần ký đúng). Bên nào thấy lệch thì tô theo bên đó.',
-			'Colours combine two checks: Mèo hides each part and re-scores, and measures how far your skeleton is from the reference (compared with correct signs). Either one flagging a part colours it.'
+			'Màu gộp hai cách: Mèo thử che từng phần rồi chấm lại; với cánh tay và đoạn giữa/cuối còn đo khung xương của bạn lệch mẫu bao nhiêu. Bên nào thấy lệch thì tô theo bên đó. Lỗi hình bàn tay Mèo còn hay bỏ sót.',
+			'Colours combine two checks: Mèo hides each part and re-scores; for arms and the middle/end it also measures how far your skeleton is from the reference. Either one flagging a part colours it. Mèo still often misses hand-shape mistakes.'
 		)}
 	</p>
 </div>
