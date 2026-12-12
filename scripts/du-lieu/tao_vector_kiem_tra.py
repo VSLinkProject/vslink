@@ -1,6 +1,7 @@
 """Vector kiem tra: dau vao keypoint + dau ra MONG DOI tinh bang ONNX Runtime (Python)
-tren CHINH tep static/models/vsl400.onnx. Trang /kiem-tra chay lai bang ONNX Runtime
-Web va so sanh -> chung minh duong suy dien tren trinh duyet khop Python."""
+tren CHINH hai tep static/models/vsl400.onnx (trang Hoc) va vsl400-dich.onnx (trang Dich).
+Trang /kiem-tra chay lai bang ONNX Runtime Web va so sanh -> chung minh duong suy dien
+tren trinh duyet khop Python."""
 import json
 from pathlib import Path
 
@@ -37,18 +38,20 @@ def nguoi(T=60, thieu_trai=0.0):
     return np.round(kp, 6).astype(np.float32)
 
 
-s = ort.InferenceSession(str(GOC / "static/models/vsl400.onnx"), providers=["CPUExecutionProvider"])
-ca = []
-for ten, x in [("nguoi gia lap", nguoi()[None]),
-               ("thieu tay trai 50 %", nguoi(thieu_trai=0.5)[None]),
-               ("toan 0 (khong co ai)", np.zeros((1, 60, 75, 2), np.float32)),
-               ("batch 3", np.stack([nguoi(), nguoi(thieu_trai=0.3), nguoi()[::-1].copy()]))]:
-    p = s.run(None, {"keypoints": x})[0]
-    ca.append(dict(ten=ten, hinh=list(x.shape), keypoints=x.reshape(-1).tolist(),
-                   probs=np.round(p, 8).reshape(-1).tolist(),
-                   top1=[int(v) for v in p.argmax(1)]))
-    print(f"{ten:<24} top1 {p.argmax(1)} p {p.max(1).round(4)}")
-json.dump(dict(ghi_chu="Sinh boi scripts/du-lieu/tao_vector_kiem_tra.py bang onnxruntime (Python) "
-                       f"{ort.__version__}", ca=ca),
-          open(GOC / "static/kiem-tra/vector.json", "w"), separators=(",", ":"))
-print((GOC / "static/kiem-tra/vector.json").stat().st_size / 1e6, "MB")
+for mo_hinh, ra_tep in (("vsl400.onnx", "vector.json"), ("vsl400-dich.onnx", "vector-dich.json")):
+    rng = np.random.default_rng(7)  # cung dau vao cho ca hai mo hinh
+    s = ort.InferenceSession(str(GOC / "static/models" / mo_hinh), providers=["CPUExecutionProvider"])
+    ca = []
+    for ten, x in [("nguoi gia lap", nguoi()[None]),
+                   ("thieu tay trai 50 %", nguoi(thieu_trai=0.5)[None]),
+                   ("toan 0 (khong co ai)", np.zeros((1, 60, 75, 2), np.float32)),
+                   ("batch 3", np.stack([nguoi(), nguoi(thieu_trai=0.3), nguoi()[::-1].copy()]))]:
+        p = s.run(None, {"keypoints": x})[0]
+        ca.append(dict(ten=ten, hinh=list(x.shape), keypoints=x.reshape(-1).tolist(),
+                       probs=np.round(p, 8).reshape(-1).tolist(),
+                       top1=[int(v) for v in p.argmax(1)]))
+        print(f"{mo_hinh:<18} {ten:<24} top1 {p.argmax(1)} p {p.max(1).round(4)}")
+    json.dump(dict(ghi_chu=f"Sinh boi scripts/du-lieu/tao_vector_kiem_tra.py tu static/models/{mo_hinh} "
+                           f"bang onnxruntime (Python) {ort.__version__}", ca=ca),
+              open(GOC / "static/kiem-tra" / ra_tep, "w"), separators=(",", ":"))
+    print((GOC / "static/kiem-tra" / ra_tep).stat().st_size / 1e6, "MB")

@@ -43,14 +43,17 @@ Camera → MediaPipe Holistic → 75 points/frame → square frame → segmentat
 
 ## Model results
 
-VSL400 test set: 9,751 videos from 10 signers the model never saw during training.
+VSL400 test set: 9,751 videos from 10 signers the model never saw during training. Since 12/2026 the site uses two models with the same architecture (notebook 11, chosen by a rule written before the run, seed chosen on the validation set):
 
-| | Result |
-| --- | --- |
-| Top-1 | 89.51 % |
-| Top-5 | 97.81 % |
-| vs. previous model (89.31 %) | McNemar p = 0.116, not a statistically significant difference |
-| ONNX Runtime Web vs. Python | difference < 0.0001, identical predicted word 100 % of the time (checked at `/kiem-tra/`) |
+| | Learn, Quiz (`vsl400.onnx`, A2M) | Translate (`vsl400-dich.onnx`, A2MN) |
+| --- | --- | --- |
+| Training | Drop the non-dominant hand on one-handed words (p 0.25) | As A2M, plus webcam simulation: 12-30 fps, short bursts of hand loss |
+| Top-1, clean test (seed used on the site) | 89.8 % | 90.5 % |
+| Top-1, simulated weak device (14 fps, hand lost in 38 % of frames) | 84.1 % | 87.9 % |
+| Why this page | Strict grading: no "Correct" when a two-handed word is signed with one hand | More robust on weak webcams, but lenient with two-handed words signed with one hand, so not used for grading |
+| ONNX Runtime Web vs. Python | difference < 0.0001 (checked at `/kiem-tra/`) | difference < 0.0001 (checked at `/kiem-tra/`) |
+
+Previous model (single-view student, PIISE): top-1 89.51 %, top-5 97.81 %.
 
 With webcams outside the studio (different lighting and camera angles), accuracy can be lower, so the site always shows 5 possibilities.
 
@@ -63,7 +66,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The camera only works on `localhost` or `https`. Without a camera, add `?gia-lap=1` (for example `/dich/?gia-lap=1`) and a stick figure signs instead. The first time the camera opens, the site downloads the MediaPipe model (over 10 MB) and the sign model (14 MB).
+Open http://localhost:5173. The camera only works on `localhost` or `https`. Without a camera, add `?gia-lap=1` (for example `/dich/?gia-lap=1`) and a stick figure signs instead. The first time the camera opens, the site downloads the MediaPipe model (over 10 MB) and the sign model (14 MB; Translate uses a separate 14 MB file).
 
 Setting up the Worker for Mèo AI, Sentence and Feedback, and deploying to GitHub Pages: see [`docs/cai-dat.md`](docs/cai-dat.md) The system check page and the sample-video picker for the team: see [`docs/cong-cu-nhom.md`](docs/cong-cu-nhom.md).
 
@@ -104,7 +107,7 @@ src/lib/hoc/          word library, practice page
 src/lib/thanh-phan/   camera frame, sample video, top 5, part table
 src/lib/cong-cu/      sample-video picker
 src/routes/           pages
-static/models/        vsl400.onnx (input [B, 60, 75, 2] → output [B, 400])
+static/models/        vsl400.onnx (Learn), vsl400-dich.onnx (Translate); input [B, 60, 75, 2] → output [B, 400]
 static/du-lieu/       video-mau.json, khung-mau/
 worker/               Cloudflare Worker (Mèo, Sentence, Feedback)
 nghien-cuu/           sentence building (gloss → sentence), sample skeleton export
