@@ -104,6 +104,10 @@
 		thongBao = null;
 		loiCham = null;
 		amThanh.phatAmBao(ketQua.duKien.mucDo); // nguoi dung xa man hinh: nghe "ting" / "bup" ngay
+		// ghi tien do ngay khi co dung/sai (chi phu thuoc ban goc) -> buoc che bot co loi cung khong mat lan ky
+		hopGoc ??= tienDo.hop(muc.i);
+		tienDo.ghi(muc.i, ketQua.duKien.mucDo === 'dung', { hopGoc });
+		soLan++;
 		// cho trinh duyet VE ket qua truoc khi ONNX chiem luong chinh ~160 ms
 		await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 		// 2) Sau ban che bot -> xet tung bo phan, giai doan
@@ -120,9 +124,6 @@
 		probs.set(p6, p0.length);
 		const duKien = danhGia(probs, muc.i, NHAN, chatLuong);
 		ketQua = { id, duKien, top: topK(p0, NHAN, 5), loiMeo: null, dangPhanTich: false, goc60: lo7.slice(0, moi), giay: thoiLuong };
-		hopGoc ??= tienDo.hop(muc.i);
-		tienDo.ghi(muc.i, duKien.mucDo === 'dung', { hopGoc });
-		soLan++;
 		// Meo noi sau (AI co the mat vai giay) — camera khong phai cho
 		hoiMeo(duKien).then((l) => {
 			if (ketQua?.id !== id) return;

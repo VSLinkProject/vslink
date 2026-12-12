@@ -22,7 +22,7 @@ Dự án của nhóm học sinh lớp 11, Trường Phổ thông Năng khiếu (
 | --- | --- |
 | Dịch | Ký trước camera, web tự nhận lúc bắt đầu và kết thúc (giơ tay, ký, hạ tay). Hiện 5 từ khả năng nhất kèm %, cảnh báo khi chưa chắc. Có thể tải video lên. |
 | Ghép câu (thử nghiệm) | Ký từng từ; top-3 của mỗi từ được gửi tới Gemini để chọn từ hợp ngữ cảnh và đổi trật tự ký hiệu sang câu tiếng Việt. Không có Worker thì nối từ theo thứ tự ký. Nghiên cứu ở [`nghien-cuu/ghep-cau/`](nghien-cuu/ghep-cau/README.md). |
-| Học | Thư viện 400 từ, 19 chủ đề, tìm không dấu. Mỗi lần ký được chấm Đúng / Gần đúng / Chưa đúng, chỉ ra bàn tay hay đoạn nào khác mẫu, rồi Mèo nhận xét. |
+| Học | Thư viện 400 từ, 19 chủ đề, tìm không dấu. Mỗi lần ký được chấm Đúng / Gần đúng / Chưa đúng (kèm âm báo), chỉ ra bàn tay hay đoạn nào khác mẫu, rồi Mèo nhận xét. Nút "Xem lại: bạn và mẫu" chạy khung xương của bạn cạnh khung xương mẫu và tô màu phần khác mẫu. Video mẫu tự dừng khi bạn ký để camera chạy mượt hơn. |
 | Đố vui | Xem ký hiệu đoán nghĩa, hoặc thấy chữ rồi tự ký. |
 | Tiến độ | Chuỗi ngày học, từ đã thuộc, ôn tập giãn cách theo hộp Leitner (1, 2, 4, 7, 15 ngày). Lưu trên trình duyệt, không cần tài khoản. |
 | Về dự án, Góp ý | Giới thiệu nhóm, cách web hoạt động, giới hạn. Góp ý được gửi về Google Sheet của nhóm. |
@@ -38,7 +38,9 @@ Camera → MediaPipe Holistic → 75 điểm/khung → khung vuông → cắt đ
 - VSL400 quay ở khung 1080×1080, nên webcam 16:9 được đệm thành khung vuông ảo (không cắt hình) để dáng người không bị kéo dãn.
 - Cắt đoạn tự động (`src/lib/loi/cat-doan.ts`) là một máy trạng thái CHỜ → ĐANG KÝ → ĐANG CHẤM → NGHỈ; mọi ngưỡng tính bằng giây nên không phụ thuộc tốc độ máy.
 - Khi ký trực tiếp, 60 khung được lấy cách đều theo thời gian (nội suy, `lay-mau.ts`) để máy giật hình không làm lệch nhịp động tác.
-- Chấm khi học (`src/lib/loi/danh-gia.ts`): Đúng là từ đó đứng hạng 1, Gần đúng là hạng 2–5. Bộ phận và đoạn khác mẫu được đo bằng phân tích che bớt (Zeiler & Fergus, 2014): che từng bàn tay, cánh tay, hoặc "đứng hình" từng đoạn, rồi xem xác suất thay đổi thế nào. Cả 7 biến thể chạy trong một lần gọi mô hình.
+- Chấm khi học (`src/lib/loi/danh-gia.ts`): Đúng là từ đó đứng hạng 1, Gần đúng là hạng 2–5. Bộ phận và đoạn khác mẫu được đo bằng phân tích che bớt (Zeiler & Fergus, 2014): che từng bàn tay, cánh tay, hoặc "đứng hình" từng đoạn, rồi xem xác suất thay đổi thế nào. Bản gốc chạy trước để báo Đúng/Sai ngay, 6 biến thể che bớt chạy ngay sau đó trong một lần gọi mô hình.
+- Cổng chất lượng: đoạn ký ngắn hơn 0,8 giây thì web nhắc ký lại thay vì chấm, vì với đoạn quá ngắn mô hình hay đoán sai.
+- Xem lại bạn và mẫu: khung xương hai bên được chuẩn hoá rồi so bằng DTW; màu của mỗi phần gộp kết quả che bớt và khoảng cách khung xương. Ngưỡng màu chỉnh trên 93 lần ký có nhãn, rồi kiểm lại trên 190 video test của 9 người ký khác.
 - Mèo nhận xét: web chỉ gửi dữ kiện đã đo (từ, hạng, %, nhãn bộ phận), không gửi hình hay toạ độ, tới Cloudflare Worker để Gemini diễn đạt lại. Đúng hay sai luôn do mô hình quyết định. Không có mạng hoặc hết lượt thì Mèo dùng lời soạn sẵn.
 
 ## Số liệu mô hình
@@ -90,6 +92,7 @@ npm run test:e2e                  # end-to-end trên bản build, máy tính và
 - Video mẫu phát trực tiếp từ QIPEDC; nếu bị chặn, web hiện nút mở ở tab mới.
 - Tiến độ lưu theo trình duyệt, đổi máy hoặc xoá dữ liệu trình duyệt là mất.
 - Khung xương mẫu (cho từ chưa có video) không có nét mặt, mỗi bàn tay chỉ 21 điểm.
+- Màu ở "Xem lại: bạn và mẫu" chỉ là gợi ý: bắt được lệch vị trí cánh tay và ký nhầm từ, chưa bắt được sai hình bàn tay hay sai nhịp.
 
 ## Vai trò của AI
 
@@ -118,12 +121,14 @@ scripts/              chép wasm, tải mô hình MediaPipe, tạo dữ liệu
 
 - Boháček, M., & Hrúz, M. (2022). Sign pose-based transformer for word-level sign language recognition. *WACV Workshops*.
 - Grishchenko, I., & Bazarevsky, V. (2020). *MediaPipe Holistic: Simultaneous face, hand and pose prediction, on device*. Google AI Blog.
+- Sakoe, H., & Chiba, S. (1978). Dynamic programming algorithm optimization for spoken word recognition. *IEEE Transactions on Acoustics, Speech, and Signal Processing*, 26(1), 43–49.
 - Zeiler, M. D., & Fergus, R. (2014). Visualizing and understanding convolutional networks. *ECCV*.
 - McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. *Psychometrika*.
 - Leitner, S. (1972). *So lernt man lernen*. Herder.
 - Cepeda, N. J., et al. (2006). Distributed practice in verbal recall tasks. *Psychological Bulletin*.
 - W3C. (2018). *Web Content Accessibility Guidelines (WCAG) 2.1*.
 - Bộ dữ liệu VSL400; video mẫu từ Từ điển Ngôn ngữ ký hiệu, dự án QIPEDC, Bộ GD&ĐT (qipedc.moet.gov.vn).
+- Âm báo đúng / gần đúng / chưa đúng: 3 âm thanh miễn phí từ Pixabay (pixabay.com), dùng theo Pixabay Content License.
 - Thư viện: ONNX Runtime Web, MediaPipe Tasks Vision, SvelteKit, Lucide, Nunito.
 
 ## Giấy phép

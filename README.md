@@ -22,7 +22,7 @@ Screenshots are taken in simulation mode (`?gia-lap=1`): a stick figure signs in
 | --- | --- |
 | Translate | Sign to the camera; the site detects the start and end automatically (raise hands, sign, lower hands). Shows the 5 most likely words with percentages and warns when unsure. Videos can also be uploaded. |
 | Sentence (experimental) | Sign word by word; the top 3 candidates of each word are sent to Gemini to pick the word that fits the context and reorder the signs into a Vietnamese sentence. Without the Worker, words are joined in signing order. Research in [`nghien-cuu/ghep-cau/`](nghien-cuu/ghep-cau/README.md). |
-| Learn | Library of 400 words in 19 topics, searchable without diacritics. Each attempt is graded Correct / Almost / Not yet, shows which hand or segment differs from the sample, and Mèo comments. |
+| Learn | Library of 400 words in 19 topics, searchable without diacritics. Each attempt is graded Correct / Almost / Not yet, shows which hand or segment differs from the sample (with a sound cue), and Mèo comments. A "Review: you vs sample" button plays your skeleton next to the sample skeleton and colours the parts that differ. The sample video pauses while you sign so the camera runs more smoothly. |
 | Quiz | Watch a sign and guess its meaning, or see a word and sign it. |
 | Progress | Daily streak, learned words, spaced review with Leitner boxes (1, 2, 4, 7, 15 days). Stored in the browser, no account needed. |
 | About, Feedback | The team, how the site works, limitations. Feedback is sent to the team’s Google Sheet. |
@@ -38,7 +38,9 @@ Camera → MediaPipe Holistic → 75 points/frame → square frame → segmentat
 - VSL400 is filmed at 1080×1080, so the 16:9 webcam image is padded to a virtual square (not cropped) so the body is not stretched.
 - Automatic segmentation (`src/lib/loi/cat-doan.ts`) is a state machine WAITING → SIGNING → SCORING → RESTING; all thresholds are in seconds, so it does not depend on device speed.
 - For live signing, the 60 frames are sampled evenly in time (interpolation, `lay-mau.ts`) so dropped frames do not distort the rhythm of the movement.
-- Grading in Learn (`src/lib/loi/danh-gia.ts`): Correct means the target word ranks 1st, Almost means 2nd–5th. The part and segment that differ from the sample are measured with occlusion analysis (Zeiler & Fergus, 2014): hide each hand or the arm, or “freeze” each segment, and see how the probability changes. All 7 variants run in a single model call.
+- Grading in Learn (`src/lib/loi/danh-gia.ts`): Correct means the target word ranks 1st, Almost means 2nd–5th. The part and segment that differ from the sample are measured with occlusion analysis (Zeiler & Fergus, 2014): hide each hand or the arm, or “freeze” each segment, and see how the probability changes. The original runs first so Correct/Not yet appears immediately; the 6 occlusion variants follow right after in one model call.
+- Quality gate: a segment shorter than 0.8 s asks the user to sign again instead of being graded, because the model often guesses wrong on very short segments.
+- Review you vs sample: both skeletons are normalised and aligned with DTW; each part’s colour combines the occlusion result and the skeleton distance. The colour thresholds were tuned on 93 labelled attempts, then checked on 190 test videos from 9 other signers.
 - Mèo’s feedback: the site sends only measured facts (word, rank, %, part label), never images or coordinates, to a Cloudflare Worker where Gemini rephrases them. The model always decides right or wrong. Without a network connection or when the quota runs out, Mèo uses pre-written lines.
 
 ## Model results
@@ -90,6 +92,7 @@ npm run test:e2e                  # end-to-end on the build, desktop and mobile
 - Sample videos stream directly from QIPEDC; if blocked, the site shows a button to open them in a new tab.
 - Progress is stored per browser and is lost when changing devices or clearing browser data.
 - Sample skeletons (for words without a video) have no facial expression, and each hand has only 21 points.
+- The colours in "Review: you vs sample" are hints only: they catch a misplaced arm and a wrong word, but not a wrong handshape or wrong timing.
 
 ## Role of AI
 
@@ -118,12 +121,14 @@ scripts/              copy wasm, download MediaPipe models, build data
 
 - Boháček, M., & Hrúz, M. (2022). Sign pose-based transformer for word-level sign language recognition. *WACV Workshops*.
 - Grishchenko, I., & Bazarevsky, V. (2020). *MediaPipe Holistic: Simultaneous face, hand and pose prediction, on device*. Google AI Blog.
+- Sakoe, H., & Chiba, S. (1978). Dynamic programming algorithm optimization for spoken word recognition. *IEEE Transactions on Acoustics, Speech, and Signal Processing*, 26(1), 43–49.
 - Zeiler, M. D., & Fergus, R. (2014). Visualizing and understanding convolutional networks. *ECCV*.
 - McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. *Psychometrika*.
 - Leitner, S. (1972). *So lernt man lernen*. Herder.
 - Cepeda, N. J., et al. (2006). Distributed practice in verbal recall tasks. *Psychological Bulletin*.
 - W3C. (2018). *Web Content Accessibility Guidelines (WCAG) 2.1*.
 - VSL400 dataset; sample videos from the Sign Language Dictionary, QIPEDC project, Vietnam Ministry of Education and Training (qipedc.moet.gov.vn).
+- Correct / almost / not-yet sound cues: 3 free sounds from Pixabay (pixabay.com), used under the Pixabay Content License.
 - Libraries: ONNX Runtime Web, MediaPipe Tasks Vision, SvelteKit, Lucide, Nunito.
 
 ## License

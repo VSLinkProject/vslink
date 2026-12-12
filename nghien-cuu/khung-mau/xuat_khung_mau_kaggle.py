@@ -42,7 +42,7 @@ import pandas as pd
 GOC_VAO = Path(os.environ.get("VSL_DAU_VAO", "/kaggle/input"))
 GOC_RA = Path(os.environ.get("VSL_RA", "/kaggle/working"))
 URL_ONNX = "https://vslinkproject.github.io/vslink/models/vsl400.onnx"
-FPS_GOC = 30           # tep keypoint khong ghi fps -> gia dinh 30 (chi dung de phat dung nhip)
+FPS_GOC = 25           # video goc VSL400 quay 25 hinh/giay (do 12/12/2026: 300/300 video) — chi dung de phat dung nhip
 T_KHUNG, SO_KP = 60, 75
 TI_LE = 10000          # toa do x 10000 -> int16
 P_TOI_THIEU = 0.5      # chuan "Khop tot" giong cong cu video mau
