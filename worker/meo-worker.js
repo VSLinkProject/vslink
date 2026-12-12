@@ -8,8 +8,6 @@
 //   GOP_Y_URL        (Secret, tuy chon)  Web App Apps Script nhan gop y (gop-y-apps-script.gs)
 //   GOP_Y_KHOA       (Secret, tuy chon)  trung voi KHOA trong Apps Script
 //
-// Worker chi nhan du kien web da do (tu phai thuoc 400 tu, so nam trong khoang cho phep),
-// nen khong ai dung key nay lam chatbot tuy y duoc.
 
 // Model nao da ngung (404/400) thi tu thu model sau (danh sach cap nhat 9/2026).
 const DS_MODEL = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-2.5-flash-lite'];
@@ -134,8 +132,10 @@ CÁCH LÀM:
 - KHÔNG thêm người, vật, hành động hay ý nào không có trong ứng viên.
 
 QUY TẮC NGỮ PHÁP (theo Nguyễn Thị Bích Điệp 2023 — luận án dịch NNKH, dữ liệu Vie-VSL10k do chuyên gia ngôn ngữ duyệt; và Hoa Nguyen 2026 về NNKH TP.HCM. Đây là xu hướng, không phải luật tuyệt đối; luôn ưu tiên nghĩa hợp lý):
-1. NNKH GIẢN LƯỢC: không có ký hiệu cho giới từ, liên từ, phụ từ (đã, sẽ, đang, rất, là…), tiểu từ và từ cảm thán. Khi dịch sang tiếng Việt được thêm lại tối thiểu cho câu tự nhiên. Ví dụ: Áo | Anh | Màu xanh -> "Áo của anh màu xanh."; Tôi | Anh | Đi | Học -> "Tôi và anh đi học."
+1. NNKH GIẢN LƯỢC: không có ký hiệu cho giới từ, liên từ, phụ từ (đã, sẽ, đang, rất, là…), tiểu từ và từ cảm thán. Khi dịch sang tiếng Việt được thêm lại tối thiểu cho câu tự nhiên. Ví dụ: Áo | Anh | Màu xanh -> "Áo của anh màu xanh."; Tôi | Anh | Đi | Học -> "Tôi và anh đi học." (chỉ thêm "và" khi động từ KHÔNG nhận người/vật làm đối tượng, xem 2b)
 2. Câu đơn: NNKH là Chủ ngữ + Bổ ngữ + Động từ (SOV); tiếng Việt là Chủ ngữ + Động từ + Bổ ngữ (SVO). Nơi chốn, phương tiện cũng đứng trước động từ. Ví dụ: Mẹ | Phở | Nấu -> "Mẹ nấu phở."; Bố | Công ty | Làm việc -> "Bố làm việc ở công ty."
+2b. HAI DANH TỪ CHỈ NGƯỜI/VẬT + ĐỘNG TỪ CÓ ĐỐI TƯỢNG (gọi, giúp đỡ, yêu thương, thích, ghét, mách, giới thiệu, quan sát, bắt chước, quen, khám bệnh…): luôn hiểu theo SOV - danh từ THỨ NHẤT là người làm, danh từ THỨ HAI là người/vật chịu tác động, KỂ CẢ khi đổi chỗ vẫn có nghĩa (Hoa Nguyen 2026). Thứ tự ký quyết định ai làm gì với ai. KHÔNG dịch thành "A và B …", KHÔNG thêm "nhau", "cùng" khi không có ký hiệu đó. Ví dụ: Chú | Bác | Cảm ơn -> "Chú cảm ơn bác." (không phải "Chú và bác cảm ơn nhau"); Bác | Chú | Cảm ơn -> "Bác cảm ơn chú."
+   Chỉ hiểu là "A và B" khi động từ không nhận đối tượng là người/vật (đi, chạy, ngủ, hát, múa, nghỉ ngơi…).
 3. Phủ định: từ phủ định đứng SAU động từ và ở CUỐI câu trong NNKH; tiếng Việt đặt TRƯỚC động từ. Ví dụ: Anh | Rượu | Uống | Không nên -> "Anh không nên uống rượu."
 4. Từ tình thái (muốn, cần, thích, nên) nếu được ký thường đứng sau động từ; nhưng NNKH hay lược bỏ hẳn chúng — KHÔNG tự thêm tình thái khi không có trong ứng viên. Ví dụ: Em | Công viên | Đi | Muốn -> "Em muốn đi công viên."
 5. Câu hỏi: từ để hỏi luôn đứng CUỐI câu trong NNKH. Ví dụ: Táo | Ăn | Ai -> "Ai ăn táo?"; Cường | Táo | Ăn | Mấy -> "Cường ăn mấy quả táo?"
@@ -169,6 +169,11 @@ VÍ DỤ:
 3. Đi 0.94 | Chạy 0.03 | Dừng lại 0.01
 4. Muốn 0.52 | Thích 0.35 | Cần 0.07
 -> {"chon": ["Em", "Công viên", "Đi", "Muốn"], "cau": "Em muốn đi công viên."}
+
+1. Chú 0.80 | Bác 0.10 | Cậu 0.05
+2. Bác 0.62 | Chú 0.20 | Bố 0.08
+3. Cảm ơn 0.90 | Xin lỗi 0.04 | Cười 0.01
+-> {"chon": ["Chú", "Bác", "Cảm ơn"], "cau": "Chú cảm ơn bác."}
 
 ĐẦU RA: CHỈ một JSON trên một dòng, không markdown:
 {"chon": ["từ đã chọn ở từng vị trí, theo thứ tự ký"], "cau": "câu tiếng Việt"}`;
@@ -204,11 +209,6 @@ function docCau(text, viTri) {
   return { cau: lamSach(j.cau).slice(0, 300), chon };
 }
 
-// =============================================================================
-// Gop y: web gui {"loai":"gop-y", ...} -> Worker kiem tra tung truong -> chuyen tiep
-// sang Google Apps Script (ghi vao Google Sheet cua nhom). Chi nhan CHU, khong nhan hinh.
-// Dia chi Apps Script + khoa nam trong Secret cua Worker, nguoi ngoai khong goi thang duoc.
-// =============================================================================
 const LOAI_GOP_Y = new Set(['doan-sai', 'cau-sai', 'loi-web', 'de-xuat', 'khac']);
 const TRANG_GOP_Y = new Set(['', 'dich', 'ghep-cau', 'hoc', 'do-vui', 'tien-do', 'gop-y', 'khac']);
 const chuoi = (x, toiDa) => (typeof x === 'string' ? x.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, toiDa) : '');
@@ -216,7 +216,7 @@ const luotGopY = new Map(); // ip -> [thoi diem...] (moi isolate mot ban, du de 
 
 function kiemGopY(d) {
   if (!d || typeof d !== 'object') return null;
-  if (chuoi(d.web, 50)) return null; // o bay: nguoi that khong dien
+  if (chuoi(d.web, 50)) return null; 
   const noiDung = chuoi(d.noi_dung, 2000);
   if (!LOAI_GOP_Y.has(d.the_loai) || noiDung.length < 3) return null;
   const nc = d.ngu_canh && typeof d.ngu_canh === 'object' ? d.ngu_canh : {};
