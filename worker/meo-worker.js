@@ -8,6 +8,8 @@
 //   GOP_Y_URL        (Secret, tuy chon)  Web App Apps Script nhan gop y (gop-y-apps-script.gs)
 //   GOP_Y_KHOA       (Secret, tuy chon)  trung voi KHOA trong Apps Script
 //
+// Worker chi nhan du kien web da do (tu phai thuoc 400 tu, so nam trong khoang cho phep),
+// nen khong ai dung key nay lam chatbot tuy y duoc.
 
 // Model nao da ngung (404/400) thi tu thu model sau (danh sach cap nhat 9/2026).
 const DS_MODEL = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash', 'gemini-2.5-flash-lite'];
@@ -209,6 +211,11 @@ function docCau(text, viTri) {
   return { cau: lamSach(j.cau).slice(0, 300), chon };
 }
 
+// =============================================================================
+// Gop y: web gui {"loai":"gop-y", ...} -> Worker kiem tra tung truong -> chuyen tiep
+// sang Google Apps Script (ghi vao Google Sheet cua nhom). Chi nhan CHU, khong nhan hinh.
+// Dia chi Apps Script + khoa nam trong Secret cua Worker, nguoi ngoai khong goi thang duoc.
+// =============================================================================
 const LOAI_GOP_Y = new Set(['doan-sai', 'cau-sai', 'loi-web', 'de-xuat', 'khac']);
 const TRANG_GOP_Y = new Set(['', 'dich', 'ghep-cau', 'hoc', 'do-vui', 'tien-do', 'gop-y', 'khac']);
 const chuoi = (x, toiDa) => (typeof x === 'string' ? x.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, toiDa) : '');
@@ -216,7 +223,7 @@ const luotGopY = new Map(); // ip -> [thoi diem...] (moi isolate mot ban, du de 
 
 function kiemGopY(d) {
   if (!d || typeof d !== 'object') return null;
-  if (chuoi(d.web, 50)) return null; 
+  if (chuoi(d.web, 50)) return null; // o bay: nguoi that khong dien
   const noiDung = chuoi(d.noi_dung, 2000);
   if (!LOAI_GOP_Y.has(d.the_loai) || noiDung.length < 3) return null;
   const nc = d.ngu_canh && typeof d.ngu_canh === 'object' ? d.ngu_canh : {};
