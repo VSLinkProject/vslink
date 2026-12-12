@@ -22,21 +22,27 @@
 	async function kiemOnnx() {
 		onnx = { dat: null, ca: [], loi: null };
 		try {
-			const { ca } = (await fetch(DUONG_DAN.kiemTra).then((r) => r.json())) as { ca: Ca[] };
 			const ra: KetQuaCa[] = [];
-			for (const c of ca) {
-				const t0 = performance.now();
-				const p = await chayMoHinh(new Float32Array(c.keypoints));
-				const ms = performance.now() - t0;
-				let lech = 0;
-				for (let i = 0; i < p.length; i++) lech = Math.max(lech, Math.abs(p[i] - c.probs[i]));
-				const B = c.hinh[0];
-				const top1 = Array.from({ length: B }, (_, b) => {
-					let m = 0;
-					for (let j = 1; j < 400; j++) if (p[b * 400 + j] > p[b * 400 + m]) m = j;
-					return m;
-				});
-				ra.push({ ten: c.ten, lech, top1Trung: top1.every((v, b) => v === c.top1[b]), ms });
+			// hai mo hinh: Hoc (vsl400.onnx) va Dich (vsl400-dich.onnx), moi mo hinh mot bo vector
+			for (const [nhan, url, loai] of [
+				['Học', DUONG_DAN.kiemTra, 'hoc'],
+				['Dịch', DUONG_DAN.kiemTraDich, 'dich']
+			] as const) {
+				const { ca } = (await fetch(url).then((r) => r.json())) as { ca: Ca[] };
+				for (const c of ca) {
+					const t0 = performance.now();
+					const p = await chayMoHinh(new Float32Array(c.keypoints), loai);
+					const ms = performance.now() - t0;
+					let lech = 0;
+					for (let i = 0; i < p.length; i++) lech = Math.max(lech, Math.abs(p[i] - c.probs[i]));
+					const B = c.hinh[0];
+					const top1 = Array.from({ length: B }, (_, b) => {
+						let m = 0;
+						for (let j = 1; j < 400; j++) if (p[b * 400 + j] > p[b * 400 + m]) m = j;
+						return m;
+					});
+					ra.push({ ten: `${nhan} · ${c.ten}`, lech, top1Trung: top1.every((v, b) => v === c.top1[b]), ms });
+				}
 			}
 			onnx = { dat: ra.every((r) => r.lech < 1e-4 && r.top1Trung), ca: ra, loi: null };
 		} catch (e) {

@@ -97,7 +97,7 @@
 		const kp = khung.map((k) => k.kp);
 		try {
 			// camera chay khong deu -> noi suy theo thoi gian; video tai len deu -> lay nhu notebook
-			const p = await chayMoHinh(nguon === 'camera' ? noiSuy(khung) : dongGoi(kp));
+			const p = await chayMoHinh(nguon === 'camera' ? noiSuy(khung) : dongGoi(kp), 'dich');
 			const top = topK(p, NHAN, 5);
 			ketQua = { top, chatLuong: doChatLuong(kp, thoiLuong), nguon };
 			thongBao = null;
@@ -122,7 +122,7 @@
 		onBo: (lyDo) => {
 			thongBao = LOI_BO[lyDo];
 		}
-	});
+	}, 'dich');
 
 	const dangCham = $derived(che !== 'video' && phien.pha === 'dang-cham');
 	const dau = $derived(ketQua?.top[0] ?? null);

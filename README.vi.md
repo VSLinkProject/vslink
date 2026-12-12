@@ -43,14 +43,17 @@ Camera → MediaPipe Holistic → 75 điểm/khung → khung vuông → cắt đ
 
 ## Số liệu mô hình
 
-Tập kiểm tra VSL400: 9.751 video của 10 người ký mà mô hình chưa gặp khi huấn luyện.
+Tập kiểm tra VSL400: 9.751 video của 10 người ký mà mô hình chưa gặp khi huấn luyện. Từ 12/2026 web dùng hai mô hình cùng kiến trúc (notebook 11, chọn theo quy tắc viết trước, seed chọn theo tập val):
 
-| | Kết quả |
-| --- | --- |
-| Top-1 | 89,51 % |
-| Top-5 | 97,81 % |
-| So với mô hình trước (89,31 %) | McNemar p = 0,116, chưa khác biệt có ý nghĩa thống kê |
-| ONNX Runtime Web so với Python | lệch < 0,0001, từ đoán trùng 100 % (kiểm ở `/kiem-tra/`) |
+| | Học, Đố vui (`vsl400.onnx`, A2M) | Dịch (`vsl400-dich.onnx`, A2MN) |
+| --- | --- | --- |
+| Cách huấn luyện | Bỏ tay không thuận ở từ một tay (p 0,25) | Như A2M, thêm giả lập webcam: 12-30 hình/giây, mất tay từng đợt ngắn |
+| Top-1, test sạch (seed dùng trên web) | 89,8 % | 90,5 % |
+| Top-1, giả lập máy yếu (14 hình/giây, mất tay 38 % khung) | 84,1 % | 87,9 % |
+| Vì sao dùng ở trang này | Chấm chặt: không cho "Đúng" khi từ hai tay bị ký thiếu một tay | Bền hơn khi webcam yếu, nhưng dễ dãi với từ hai tay ký thiếu tay nên không dùng để chấm |
+| ONNX Runtime Web so với Python | lệch < 0,0001 (kiểm ở `/kiem-tra/`) | lệch < 0,0001 (kiểm ở `/kiem-tra/`) |
+
+Mô hình trước (bản trò 1 góc, PIISE): top-1 89,51 %, top-5 97,81 %.
 
 Với webcam ngoài phòng quay (ánh sáng, góc máy khác), độ chính xác có thể thấp hơn, nên web luôn hiện 5 khả năng.
 
@@ -63,7 +66,7 @@ npm install
 npm run dev
 ```
 
-Mở http://localhost:5173. Camera chỉ chạy ở `localhost` hoặc `https`. Không có camera thì thêm `?gia-lap=1` (ví dụ `/dich/?gia-lap=1`) để "người que" ký thay. Lần đầu mở camera, web tải mô hình MediaPipe (hơn 10 MB) và mô hình ký hiệu (14 MB).
+Mở http://localhost:5173. Camera chỉ chạy ở `localhost` hoặc `https`. Không có camera thì thêm `?gia-lap=1` (ví dụ `/dich/?gia-lap=1`) để "người que" ký thay. Lần đầu mở camera, web tải mô hình MediaPipe (hơn 10 MB) và mô hình ký hiệu (14 MB; trang Dịch dùng một tệp 14 MB riêng).
 
 Cài Worker cho Mèo AI, Ghép câu, góp ý và đưa lên GitHub Pages: xem [`docs/cai-dat.md`](docs/cai-dat.md). Trang kiểm tra hệ thống và công cụ chọn video mẫu cho nhóm: xem [`docs/cong-cu-nhom.md`](docs/cong-cu-nhom.md).
 
@@ -104,7 +107,7 @@ src/lib/hoc/          thư viện từ, trang tập ký
 src/lib/thanh-phan/   khung camera, video mẫu, top 5, bảng bộ phận
 src/lib/cong-cu/      công cụ chọn video mẫu
 src/routes/           các trang
-static/models/        vsl400.onnx (vào [B, 60, 75, 2] → ra [B, 400])
+static/models/        vsl400.onnx (Học), vsl400-dich.onnx (Dịch); vào [B, 60, 75, 2] → ra [B, 400]
 static/du-lieu/       video-mau.json, khung-mau/
 worker/               Cloudflare Worker (Mèo, Ghép câu, góp ý)
 nghien-cuu/           ghép câu (gloss → câu), xuất khung xương mẫu

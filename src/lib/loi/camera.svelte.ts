@@ -9,7 +9,7 @@ import { CatDoan, type KhungVao, type LyDoBo, type PhaCatDoan } from './cat-doan
 import { docTinHieu, khungTuHolistic, type KetQuaHolistic, type Khung, type TinHieu } from './diem';
 import { ketQuaTuKhung, khungKichBan } from './gia-lap';
 import { CAT_DOAN } from './hang-so';
-import { napMoHinh } from './mo-hinh';
+import { napMoHinh, type LoaiMoHinh } from './mo-hinh';
 import { delegateHolistic, napHolistic, thoiDiemTang } from './nhan-dang';
 import { ButVe, docKieuVe, luuKieuVe, type KieuVe } from './ve';
 import { t } from '$lib/ngon-ngu.svelte';
@@ -62,7 +62,10 @@ export class PhienCamera {
 	private hen = 0;
 	private henVideo = 0;
 
-	constructor(private su: SuKienCamera = {}) {}
+	constructor(
+		private su: SuKienCamera = {},
+		private loaiMoHinh: LoaiMoHinh = 'hoc'
+	) {}
 
 	/** Goi trong onMount (trinh duyet): lay lua chon net ve da luu. */
 	napKieuVe() {
@@ -88,7 +91,7 @@ export class PhienCamera {
 		this.cat.datLai();
 		this.pha = 'cho';
 		// nap san mo hinh ky hieu (14 MB) trong luc mo camera -> lan ky dau khong phai cho
-		napMoHinh().catch(() => {});
+		napMoHinh(this.loaiMoHinh).catch(() => {});
 		if (giaLap) {
 			this.kichThuoc = { rong: 720, cao: 720 };
 			this.trangThai = 'chay';
