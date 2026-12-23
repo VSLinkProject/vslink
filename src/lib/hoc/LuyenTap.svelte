@@ -83,7 +83,7 @@
 		const kp = khung.map((k) => k.kp);
 		const baoLoi = (e: unknown) => {
 			console.error(e);
-			loiCham = t('Mèo chưa sẵn sàng nhận dạng, có thể do mạng yếu khi tải lần đầu. Tải lại trang rồi thử nhé.', 'Mèo isn’t ready to recognize signs yet, maybe the network was slow on first load. Reload the page and try again.');
+			loiCham = t('Mèo chưa chấm được. Xem cách sửa ở bảng màu vàng dưới khung camera nhé.', 'Mèo cannot grade yet. See the yellow panel below the camera for how to fix it.');
 		};
 		const chatLuong = doChatLuong(kp, thoiLuong);
 		const lo7 = taoBatchCheBot(noiSuy(khung));

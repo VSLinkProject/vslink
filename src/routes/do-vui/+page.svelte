@@ -173,7 +173,7 @@
 				c.soLan++;
 			} catch (e) {
 				console.error(e);
-				thongBao = tt('Mèo chưa sẵn sàng nhận dạng, có thể do mạng yếu. Tải lại trang rồi thử nhé.', 'Mèo is not ready yet, maybe the network is slow. Reload the page and try again.');
+				thongBao = tt('Mèo chưa chấm được. Xem cách sửa ở bảng màu vàng dưới khung camera nhé.', 'Mèo cannot grade yet. See the yellow panel below the camera for how to fix it.');
 			} finally {
 				dangCham = false;
 			}

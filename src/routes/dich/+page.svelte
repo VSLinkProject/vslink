@@ -10,6 +10,7 @@
 	import { fly } from 'svelte/transition';
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
+	import BangLoiMoHinh from '$lib/thanh-phan/BangLoiMoHinh.svelte';
 	import KhungCamera from '$lib/thanh-phan/KhungCamera.svelte';
 	import Top5 from '$lib/thanh-phan/Top5.svelte';
 	import BongMeo from '$lib/meo/BongMeo.svelte';
@@ -109,7 +110,7 @@
 			}
 		} catch (e) {
 			console.error(e);
-			loiCham = tt('Mèo chưa sẵn sàng nhận dạng, có thể do mạng yếu khi tải lần đầu. Tải lại trang rồi thử nhé.', 'Mèo is not ready yet, maybe the network was slow on first load. Reload the page and try again.');
+			loiCham = tt('Mèo chưa đoán được. Xem cách sửa ở bảng màu vàng nhé.', 'Mèo cannot guess yet. See the yellow panel for how to fix it.');
 		}
 	}
 
@@ -310,6 +311,7 @@
 					{#if doanCat && !dangDoc}
 						<p class="nho">{tt(`Mèo cắt đoạn ký từ giây ${soGiay(doanCat.tu)} đến ${soGiay(doanCat.den)}.`, `Mèo trimmed the sign from ${soGiay(doanCat.tu)} to ${soGiay(doanCat.den)}.`)}</p>
 					{/if}
+					<BangLoiMoHinh />
 					{#if loiVideo}<p class="loi">{loiVideo}</p>{/if}
 					{#if tep && !dangDoc}
 						<button class="nut phu" onclick={xuLyVideo}><RotateCw size={18} /> {tt('Đoán lại', 'Guess again')}</button>

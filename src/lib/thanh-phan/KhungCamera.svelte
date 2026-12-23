@@ -5,6 +5,7 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 	import type { PhienCamera } from '$lib/loi/camera.svelte';
+	import BangLoiMoHinh from './BangLoiMoHinh.svelte';
 	import Meo from '$lib/meo/Meo.svelte';
 	import Camera from '@lucide/svelte/icons/camera';
 	import CameraOff from '@lucide/svelte/icons/camera-off';
@@ -98,6 +99,8 @@
 		</div>
 	{/if}
 </div>
+
+<BangLoiMoHinh />
 
 <div class="den" aria-label={t('Trạng thái nhận dạng', 'Tracking status')}>
 	<span class:bat={th?.coNguoi}><i></i>{t('Thấy người', 'Body seen')}</span>

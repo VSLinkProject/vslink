@@ -7,6 +7,7 @@
 //             de dai voi tu hai tay ky thieu tay -> chi dung de dich, khong de cham)
 import type { InferenceSession } from 'onnxruntime-web';
 import { DUONG_DAN } from './duong-dan';
+import { phanLoaiLoiMoHinh, trangThaiMoHinh } from './loi-mo-hinh.svelte';
 import { SO_DIEM, SO_KHUNG, SO_LOP } from './hang-so';
 
 type Ort = typeof import('onnxruntime-web');
@@ -38,7 +39,13 @@ export function napMoHinh(loai: LoaiMoHinh = 'hoc'): Promise<InferenceSession> {
 			})
 		);
 		phienHua[loai] = hua;
-		hua.catch(() => (phienHua[loai] = null));
+		hua.then(
+			() => (trangThaiMoHinh.loi = null),
+			(e) => {
+				phienHua[loai] = null;
+				trangThaiMoHinh.loi = phanLoaiLoiMoHinh(e);
+			}
+		);
 	}
 	return hua;
 }
@@ -57,6 +64,9 @@ export function chayMoHinh(dauVao: Float32Array, loai: LoaiMoHinh = 'hoc'): Prom
 		if (p.length !== B * SO_LOP) throw new Error(`Dau ra sai kich thuoc: ${p.length}`);
 		return p;
 	});
-	hangDoi = viec.catch(() => undefined);
+	hangDoi = viec.then(
+		() => (trangThaiMoHinh.loi = null),
+		(e) => (trangThaiMoHinh.loi = phanLoaiLoiMoHinh(e))
+	);
 	return viec;
 }
